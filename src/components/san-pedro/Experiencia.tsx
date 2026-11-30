@@ -231,11 +231,12 @@ export function Experiencia() {
     );
     io.observe(pista);
 
-    // el botón del visor se retira cuando el pie entra en pantalla
+    // el botón del visor se retira cuando el pie entra en pantalla y no vuelve al dejarlo atrás (pie global)
     const pie = document.querySelector(".sp-footer");
     const ioPie = new IntersectionObserver(
       ([e]) => {
-        if (zonaRef.current) zonaRef.current.dataset.oculto = e.isIntersecting ? "1" : "";
+        const pasado = e.boundingClientRect.top < 0;
+        if (zonaRef.current) zonaRef.current.dataset.oculto = e.isIntersecting || pasado ? "1" : "";
       },
       { rootMargin: "0px 0px -96px 0px", threshold: 0 },
     );

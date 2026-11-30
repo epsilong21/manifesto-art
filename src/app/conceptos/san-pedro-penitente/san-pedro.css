@@ -69,6 +69,78 @@ html.sp-bloqueado { overflow: hidden; }
   pointer-events: none;
 }
 
+/* Pie de la obra: `.mf-footer` (conceptos.css) es un pie blanco y fija --c-ink:#000 / --c-muted:#6f6f6f en el propio
+   elemento, así que aquí se vuelven a fijar con más especificidad. Sin esto los títulos eran negros sobre #050505. */
+.theme-san-pedro .sp-footer {
+  --c-ink: #e4dac6;
+  --c-muted: #b3a690;
+  --c-accent: #d9ad5e;
+  color: var(--c-ink);
+  padding-top: clamp(2.5rem, 6vw, 4rem);
+}
+.theme-san-pedro .sp-footer a {
+  text-decoration-color: rgba(217, 173, 94, 0.45);
+}
+.theme-san-pedro .sp-footer li a { min-height: 44px; }
+.theme-san-pedro .sp-footer .mf-footer__h { color: var(--c-accent); }
+.theme-san-pedro .sp-footer a:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 3px; }
+@media (hover: hover) {
+  .theme-san-pedro .sp-footer a:hover { color: var(--c-ink); }
+}
+
+/* «Volver al catálogo»: alineado con las columnas, etiqueta pequeña y título en la serif de la obra */
+.sp-footer .mf-footer__next,
+.sp-footer .mf-footer__cols {
+  max-width: 62rem;
+  margin-inline: auto;
+}
+.sp-footer .mf-footer__next {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.35rem;
+  min-height: 44px;
+  margin-bottom: clamp(1.5rem, 4vw, 2.5rem);
+  text-decoration: none;
+}
+.sp-footer .mf-footer__label {
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--c-muted);
+}
+.sp-footer .mf-footer__title {
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.125rem);
+  line-height: 1.15;
+  color: var(--c-ink);
+  text-decoration: underline;
+  text-decoration-color: rgba(217, 173, 94, 0.45);
+  text-underline-offset: 0.25em;
+}
+@media (hover: hover) {
+  .sp-footer .mf-footer__next:hover .mf-footer__title { text-decoration-color: var(--c-accent); }
+}
+
+/* Tres columnas (procedencia, fuentes, legal): cada una con filete superior para separarlas */
+.sp-footer .mf-footer__cols > div {
+  min-width: 0;
+  padding-top: 1rem;
+  border-top: 1px solid var(--c-line);
+  overflow-wrap: anywhere;
+}
+@media (min-width: 48rem) {
+  .sp-footer .mf-footer__cols > div:last-child { grid-column: 1 / -1; }
+}
+@media (min-width: 64rem) {
+  .sp-footer .mf-footer__cols {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 0.8fr);
+    column-gap: 3rem;
+  }
+  .sp-footer .mf-footer__cols > div:last-child { grid-column: auto; }
+}
+
 /* ── Tramos (beats) ────────────────────────────────────────── */
 .sp-beat {
   position: relative;
