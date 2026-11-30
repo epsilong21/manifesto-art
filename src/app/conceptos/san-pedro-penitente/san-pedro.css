@@ -56,6 +56,9 @@ html.sp-bloqueado { overflow: hidden; }
   background: linear-gradient(var(--c-bg) 88%, transparent);
   pointer-events: none;
 }
+/* La escena (canvas fixed + pista) termina donde termina su caja: el clip-path recorta también al canvas fixed,
+   que de otro modo se pintaría encima del pie global (bloque sin posicionar) al retroceder desde el final. */
+.sp-escena { position: relative; clip-path: inset(0); }
 .sp-pista { position: relative; z-index: 1; }
 .sp-footer { position: relative; z-index: 2; background: var(--c-bg); }
 /* cierre: la pintura y el texto se funden con el pie en vez de cortarse en seco */

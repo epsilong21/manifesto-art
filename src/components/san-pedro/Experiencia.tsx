@@ -370,25 +370,28 @@ export function Experiencia() {
 
   return (
     <>
-      <canvas
-        ref={canvasRef}
-        className="sp-canvas"
-        role="img"
-        aria-label={SP_IMG.alt}
-      />
       <div ref={zonaRef} className="sp-visor-zona">
         {botonVisor}
       </div>
-      <div ref={pistaRef} className="sp-pista">
-        {/* sin JS: la pintura va primero y el texto fluye sin alturas de scroll */}
-        <noscript>
-          <style>{NOJS_CSS}</style>
-          <figure className="sp-fb-fig sp-fb-fig--nojs">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={src(1200)} width={SP_IMG.width} height={SP_IMG.height} alt={SP_IMG.alt} />
-          </figure>
-        </noscript>
-        <Contenido />
+      {/* El canvas es fixed: .sp-escena lo recorta a la escena para que no se pinte sobre lo que viene después (pie) */}
+      <div className="sp-escena">
+        <canvas
+          ref={canvasRef}
+          className="sp-canvas"
+          role="img"
+          aria-label={SP_IMG.alt}
+        />
+        <div ref={pistaRef} className="sp-pista">
+          {/* sin JS: la pintura va primero y el texto fluye sin alturas de scroll */}
+          <noscript>
+            <style>{NOJS_CSS}</style>
+            <figure className="sp-fb-fig sp-fb-fig--nojs">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={src(1200)} width={SP_IMG.width} height={SP_IMG.height} alt={SP_IMG.alt} />
+            </figure>
+          </noscript>
+          <Contenido />
+        </div>
       </div>
       {visor}
     </>
