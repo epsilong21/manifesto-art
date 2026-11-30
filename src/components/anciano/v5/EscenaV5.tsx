@@ -185,7 +185,10 @@ export function EscenaV5() {
     if (amb && tr === 5) return;
     f.style.transform = `translate3d(${(-camX * k * m.ancho).toFixed(1)}px, ${(-camY * k * m.ancho).toFixed(1)}px, 0) scale(${k.toFixed(4)})`;
     f.style.opacity = opac.toFixed(3);
-    const borde = `${(clamp((k - 1) / 0.8) * 4).toFixed(2)}%`;
+    // El difuminado del borde es una máscara de degradados sobre la lámina entera: cada cambio de este valor obliga a repintar esa capa enorme.
+    // Con dos decimales cambiaba en casi todos los fotogramas del descenso (cientos de repintados); a pasos de 0,25 % (≈1 px) son unos 16 en todo
+    // el recorrido y el resultado no se distingue.
+    const borde = `${(Math.round(clamp((k - 1) / 0.8) * 16) / 4).toFixed(2)}%`;
     if (borde !== ultimoBorde.current) { ultimoBorde.current = borde; f.style.setProperty("--an-borde", borde); }
 
     setTramo(tr);
