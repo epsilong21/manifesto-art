@@ -274,7 +274,7 @@
   .v5-escenario[data-modo="cine"] .v5-texto { display: none; }
 }
 @media (min-width: 56rem) {
-  .v5-escenario[data-modo="cine"] .v5-texto { align-content: end; }
+  .v5-escenario[data-modo="cine"] .v5-texto { align-content: end; overflow-y: hidden; }
   .v5-escenario[data-modo="cine"] .v5-texto .an-kicker,
   .v5-escenario[data-modo="cine"] .v5-texto .an-titulo,
   .v5-escenario[data-modo="cine"] .v5-texto .an-autor,
