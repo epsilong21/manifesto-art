@@ -63,32 +63,57 @@ void main() {
     vec3 tex = texture(u_tex, clamp(p, 0.0, 1.0)).rgb;
     float lum = dot(tex, vec3(0.2126, 0.7152, 0.0722));
 
+    // Relieve pictórico: el gradiente de luminancia hace de normal aproximada,
+    // para que la luz rasante module la pincelada en vez de posarse como un
+    // cristal plano encima de la imagen.
+    vec2 px = 1.5 / u_rect.zw;
+    float lumX = dot(texture(u_tex, clamp(p + vec2(px.x, 0.0), 0.0, 1.0)).rgb, vec3(0.2126, 0.7152, 0.0722));
+    float lumY = dot(texture(u_tex, clamp(p + vec2(0.0, px.y), 0.0, 1.0)).rgb, vec3(0.2126, 0.7152, 0.0722));
+    vec2 relieve = vec2(lum - lumX, lum - lumY);
+
     vec2 foco = u_foco + u_pun * 0.035;
     vec2 d = (p - foco) * vec2(asp, 1.0);
-    float dist = length(d * vec2(1.0, 0.9));
+    // Eje de la luz: rasante, desde una fuente fuera de plano arriba a la
+    // izquierda. El haz es una elipse orientada a ese eje —no un disco— que
+    // se abre ligeramente al avanzar, como light rasante real.
+    vec2 ejeLuz = normalize(vec2(-0.55, -1.0));
+    vec2 perp = vec2(-ejeLuz.y, ejeLuz.x);
+    float along = dot(d, ejeLuz);
+    float through = dot(d, perp);
     float n = fbm(p * 2.6 + vec2(0.0, t * 0.04));
 
-    // haz con borde irregular, algo más fuerte por la izquierda (luz rasante)
     float r = max(u_radio, 0.001) * (0.85 + 0.3 * n);
-    float haz = 1.0 - smoothstep(r * 0.12, r, dist);
-    haz *= haz;
-    float lado = mix(1.0, 0.62 + 0.38 * (1.0 - p.x), 0.7);
+    float abre = mix(0.78, 1.05, smoothstep(-0.5, 0.6, along));
+    float distHaz = length(vec2(through / abre, along)) / r;
+
+    // dos capas de caída: núcleo marcado + penumbra ancha, en vez de un solo
+    // borde (evita la mancha de contorno único y da gradiente tonal real)
+    float nucleo = 1.0 - smoothstep(0.0, 0.5, distHaz);
+    float amplio = 1.0 - smoothstep(0.3, 1.05, distHaz);
+    float haz = nucleo * nucleo * 0.6 + amplio * amplio * 0.55;
+
+    // la luz rasante acentúa cada crepa de pincelada orientada hacia la fuente
+    float rasante = clamp(dot(relieve, ejeLuz) * 5.0 + 0.5, 0.25, 1.5);
+    haz *= rasante;
+    float lado = mix(1.0, 0.7 + 0.3 * (1.0 - p.x), 0.4);
 
     // sombras que devoran, con ruido, empezando por los bordes
     float umbral = 1.25 - u_sombra * 1.35;
-    float cre = smoothstep(umbral, umbral + 0.35, dist * 1.2 + (n - 0.5) * 0.55);
+    float cre = smoothstep(umbral, umbral + 0.35, distHaz * 1.15 + (n - 0.5) * 0.55);
 
     float vis = haz * lado * u_luz * (1.0 - cre);
     visP = vis;
 
     vec3 c = mix(vec3(lum), tex, u_sat);
-    vec3 calida = vec3(1.10, 0.96, 0.80);
-    vec3 fria = vec3(0.92, 0.98, 1.06);
-    c *= mix(vec3(1.0), calida, clamp(u_calido, 0.0, 1.0));
+    vec3 calida = vec3(1.12, 0.96, 0.79);
+    vec3 fria = vec3(0.91, 0.975, 1.07);
+    // el núcleo respira más cálido que el borde del haz (temple barroco)
+    float calor = mix(1.0, 0.72, smoothstep(0.1, 0.9, distHaz));
+    c *= mix(vec3(1.0), calida, clamp(u_calido, 0.0, 1.0) * calor);
     c *= mix(vec3(1.0), fria, clamp(-u_calido, 0.0, 1.0));
     c = pow(max(c, 0.0), vec3(1.0 + u_sombra * 0.45));
     c *= vis * 1.12;
-    c += c * c * vis * 0.35;          // los claros respiran un poco
+    c += c * c * vis * 0.32;          // los claros respiran un poco
     col += c * borde * u_cargada;
   }
 
