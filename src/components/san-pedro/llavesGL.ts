@@ -57,42 +57,66 @@ float hash(vec2 p) {
   return fract((p3.x + p3.y) * p3.z);
 }
 
-vec3 sombrear(vec2 p, float s, vec3 base, vec3 brillo, float sel) {
-  float d = sdLlaveEsc(p, s);
-  float masa = 1.0 - smoothstep(0.0, 0.006, d);
-  if (masa <= 0.0) return vec3(0.0);
+const vec2 GROSOR = vec2(0.010, -0.015);
 
-  // bisel: normal perturbada solo en una banda angosta junto al contorno
-  vec2 e = vec2(0.0015, 0.0);
+/** Cobertura (0–1) de la llave: frente más el canto que asoma por el grosor. */
+float cobertura(vec2 p, float s) {
+  float f = 1.0 - smoothstep(-0.002, 0.004, sdLlaveEsc(p, s));
+  float c = 1.0 - smoothstep(-0.002, 0.004, sdLlaveEsc(p - GROSOR, s));
+  return max(f, c);
+}
+
+/**
+ * Metal escultórico: frente (cara con bisel redondeado), canto (el grosor visible
+ * hacia abajo-derecha, más oscuro y mate) y veta de cepillado. Devuelve el color;
+ * la cobertura se calcula aparte para componer las llaves por capas.
+ */
+vec3 sombrear(vec2 p, float s, vec3 base, vec3 brillo, float sel, float semilla) {
+  float d = sdLlaveEsc(p, s);
+  float dCanto = sdLlaveEsc(p - GROSOR, s);
+  float enCanto = (1.0 - smoothstep(-0.002, 0.003, dCanto)) * smoothstep(-0.002, 0.003, d);
+
+  // altura redondeada: bisel ancho y suave desde el contorno hacia dentro
+  vec2 e = vec2(0.002, 0.0);
   vec2 g = vec2(sdLlaveEsc(p + e.xy, s) - sdLlaveEsc(p - e.xy, s), sdLlaveEsc(p + e.yx, s) - sdLlaveEsc(p - e.yx, s));
   float glen = length(g);
   vec2 gn = glen > 1e-6 ? g / glen : vec2(0.0);
-  float banda = smoothstep(0.0, 0.09, -d) * (1.0 - smoothstep(0.0, 0.02, -d));
-  vec3 n = normalize(vec3(gn * banda * 1.4, 1.0));
+  float prof = clamp(-d / 0.05, 0.0, 1.0);
+  float pend = (1.0 - prof) * (1.0 - prof) * 1.6;
+  vec3 n = normalize(vec3(-gn * pend, 1.0));
 
-  vec3 luz = normalize(vec3(-0.5, 0.65, 0.7));
-  float difusa = max(dot(n, luz), 0.0);
-  vec3 refl = reflect(-luz, n);
-  float espec = pow(max(dot(refl, vec3(0.0, 0.0, 1.0)), 0.0), 24.0);
+  vec3 luz = normalize(vec3(-0.55, 0.6, 0.62));
+  float difusa = clamp(dot(n, luz), 0.0, 1.0);
+  vec3 hv = normalize(luz + vec3(0.0, 0.0, 1.0));
+  float espec = pow(max(dot(n, hv), 0.0), 38.0);
 
-  // veta diagonal fija (metal cepillado), no animada
-  float veta = dot(p, normalize(vec2(0.6, 1.0)));
-  float brilloVeta = (1.0 - smoothstep(0.0, 0.08, abs(veta - 0.08))) * 0.5;
+  // veta cepillada a lo largo del vástago y variación de material muy suave
+  float cepillo = 0.5 + 0.5 * hash(vec2(floor(p.x * 520.0), semilla));
+  float mancha = 0.5 + 0.5 * hash(floor(p * 38.0) + semilla);
+  float veta = 1.0 - smoothstep(0.0, 0.1, abs(dot(p, normalize(vec2(0.6, 1.0))) - 0.08));
 
-  float desgaste = 0.92 + 0.08 * hash(floor(p * 220.0));
+  float tono = 0.5 + 0.38 * difusa + 0.12 * veta;
+  vec3 frente = mix(base, brillo, clamp(tono + sel * 0.18, 0.0, 1.0));
+  frente *= 0.93 + 0.05 * cepillo + 0.04 * mancha;
+  frente += brillo * espec * (0.2 + sel * 0.3);
+  // el filo del bisel recoge luz solo por el lado de la fuente
+  float filo = (1.0 - smoothstep(0.0, 0.016, -d)) * clamp(-dot(gn, luz.xy), 0.0, 1.0);
+  frente += brillo * filo * 0.22;
 
-  vec3 col = mix(base, brillo, clamp(difusa * 0.6 + brilloVeta + sel * 0.35, 0.0, 1.0));
-  col += brillo * espec * (0.5 + sel * 0.8);
-  col *= desgaste;
+  // canto: mate y más oscuro
+  vec3 cantoCol = base * (0.34 + 0.12 * cepillo) + brillo * 0.04;
+  return mix(frente, cantoCol, enCanto);
+}
 
-  float rim = 1.0 - smoothstep(0.0, 0.022, abs(d));
-  col += brillo * rim * 0.18;
-
-  return col * masa;
+/** Sombra de contacto sobre el fondo: la silueta desplazada y difuminada. */
+float sombraLlave(vec2 p, float s) {
+  return 1.0 - smoothstep(-0.01, 0.07, sdLlaveEsc(p - vec2(0.03, -0.045), s));
 }
 
 void main() {
-  vec2 uv = (gl_FragCoord.xy - 0.5 * u_res) / u_res.y;
+  // en escenas estrechas (móvil) todo se encoge para que quepan las dos llaves completas
+  float zoom = min(1.0, (u_res.x / u_res.y) / 1.5);
+  vec2 uv = (gl_FragCoord.xy - 0.5 * u_res) / u_res.y / zoom;
   vec3 col = vec3(0.012, 0.011, 0.014) * (1.0 - 0.5 * length(uv));
 
   // separadas y rectas al descubrirlas; cruzadas (aspa) al converger;
@@ -106,23 +130,27 @@ void main() {
   vec2 posP = mix(vec2(0.52, 0.0), vec2(0.0, 0.0), u_converge);
   vec2 pP = rot(angP) * (uv - posP);
 
-  vec2 dO = uv - posO - vec2(0.0, -0.46);
-  vec2 dP = uv - posP - vec2(0.0, -0.46);
-  float sO = exp(-dot(dO, dO) * 16.0) * 0.18;
-  float sP = exp(-dot(dP, dP) * 16.0) * 0.18;
-  col -= vec3(sO + sP);
-
-  vec3 oro = sombrear(pO, ESC, vec3(0.42, 0.30, 0.10), vec3(0.95, 0.78, 0.42), u_selOro);
-  vec3 plata = sombrear(pP, ESC, vec3(0.28, 0.29, 0.31), vec3(0.88, 0.90, 0.95), u_selPlata);
+  // sombras de contacto sobre el fondo, una por llave
+  col *= 1.0 - 0.55 * sombraLlave(pO, ESC) - 0.55 * sombraLlave(pP, ESC);
 
   // la llave no seleccionada se atenúa un poco cuando la otra sí lo está
   float atenO = mix(1.0, 0.82, clamp(u_selPlata - u_selOro, 0.0, 1.0));
   float atenP = mix(1.0, 0.82, clamp(u_selOro - u_selPlata, 0.0, 1.0));
-  col += oro * atenO + plata * atenP;
 
-  // destello suave al converger (sin bloom agresivo)
-  float flare = smoothstep(0.75, 1.0, u_converge) * exp(-dot(uv, uv) * 6.0) * 0.35;
-  col += vec3(1.0, 0.92, 0.78) * flare;
+  // por capas, no aditivo: al cruzarse cada silueta conserva su metal.
+  // La plata queda delante y proyecta su sombra sobre el oro.
+  float cO = cobertura(pO, ESC);
+  vec3 oro = sombrear(pO, ESC, vec3(0.42, 0.30, 0.10), vec3(0.95, 0.78, 0.42), u_selOro, 1.0) * atenO;
+  col = mix(col, oro, cO);
+
+  col *= 1.0 - 0.45 * u_converge * sombraLlave(pP, ESC) * cO;
+  float cP = cobertura(pP, ESC);
+  vec3 plata = sombrear(pP, ESC, vec3(0.28, 0.29, 0.31), vec3(0.84, 0.86, 0.90), u_selPlata, 7.0) * atenP;
+  col = mix(col, plata, cP);
+
+  // luz de revelación: un resplandor cálido y bajo al fondo, solemne, sin flash
+  float halo = smoothstep(0.75, 1.0, u_converge) * exp(-dot(uv, uv) * 5.0) * 0.07;
+  col += vec3(1.0, 0.88, 0.68) * halo * (1.0 - max(cO, cP));
 
   col *= u_intro;
   o = vec4(max(col, 0.0), 1.0);

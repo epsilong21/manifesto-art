@@ -51,7 +51,12 @@ export function LlavesPedro() {
         ? DPR_MOVIL
         : DPR_DESK;
 
-    const medir = () => redimensionar(s, el.clientWidth, el.clientHeight, dpr());
+    const medir = () => {
+      redimensionar(s, el.clientWidth, el.clientHeight, dpr());
+      // mismo encogimiento que aplica el shader en escenas estrechas: las etiquetas siguen a las llaves
+      const zoom = Math.min(1, el.clientWidth / Math.max(1, el.clientHeight) / 1.5);
+      el.parentElement?.style.setProperty("--lp-zoom", zoom.toFixed(3));
+    };
     medir();
 
     const bucle = (now: number) => {
@@ -146,46 +151,48 @@ export function LlavesPedro() {
       </div>
 
       <div className="lp-interactivo">
-        <div ref={caja} className="lp-escena">
-          {!sinGL && <canvas ref={lienzo} className="lp-lienzo" aria-hidden="true" />}
-          <div className="lp-llaves">
-            <button
-              type="button"
-              className="lp-llave"
-              aria-pressed={seleccion === "oro"}
-              aria-label={`${LLAVES.oro.nombre}: ${LLAVES.oro.texto}`}
-              onClick={() => elegir("oro")}
-            />
-            <button
-              type="button"
-              className="lp-llave"
-              aria-pressed={seleccion === "plata"}
-              aria-label={`${LLAVES.plata.nombre}: ${LLAVES.plata.texto}`}
-              onClick={() => elegir("plata")}
-            />
+        <div className="lp-vitrina" data-convergencia={convergencia ? "1" : undefined}>
+          <div ref={caja} className="lp-escena">
+            {!sinGL && <canvas ref={lienzo} className="lp-lienzo" aria-hidden="true" />}
+            <div className="lp-llaves">
+              <button
+                type="button"
+                className="lp-llave"
+                aria-pressed={seleccion === "oro"}
+                aria-label={`${LLAVES.oro.nombre}: ${LLAVES.oro.texto}`}
+                onClick={() => elegir("oro")}
+              />
+              <button
+                type="button"
+                className="lp-llave"
+                aria-pressed={seleccion === "plata"}
+                aria-label={`${LLAVES.plata.nombre}: ${LLAVES.plata.texto}`}
+                onClick={() => elegir("plata")}
+              />
+            </div>
+            <div className="lp-etiquetas" aria-hidden="true">
+              <span data-activa={seleccion === "oro"}>Oro</span>
+              <span data-activa={seleccion === "plata"}>Plata</span>
+            </div>
           </div>
-        </div>
-        <div className="lp-etiquetas" aria-hidden="true">
-          <span data-activa={seleccion === "oro"}>Oro</span>
-          <span data-activa={seleccion === "plata"}>Plata</span>
-        </div>
 
-        <div className="lp-caption" role="status" aria-live="polite">
-          {caption && (
-            <>
-              <p className="sp-ojo">{caption.nombre}</p>
-              <p className="sp-p">{caption.texto}</p>
-            </>
+          <div className="lp-caption" role="status" aria-live="polite">
+            {caption && (
+              <>
+                <p className="sp-ojo">{caption.nombre}</p>
+                <p className="sp-p">{caption.texto}</p>
+              </>
+            )}
+          </div>
+
+          {ambasDescubiertas && !convergencia && (
+            <p className="lp-unir-zona">
+              <button type="button" className="sp-btn lp-unir" onClick={unir}>
+                Unir las llaves
+              </button>
+            </p>
           )}
         </div>
-
-        {ambasDescubiertas && !convergencia && (
-          <p className="lp-unir-zona">
-            <button type="button" className="sp-btn lp-unir" onClick={unir}>
-              Unir las llaves
-            </button>
-          </p>
-        )}
 
         {convergencia && (
           <div className="lp-final" role="status">

@@ -232,16 +232,19 @@ export function Experiencia() {
     );
     io.observe(pista);
 
-    // el botón del visor se retira cuando el pie entra en pantalla y no vuelve al dejarlo atrás (pie global)
-    const pie = document.querySelector(".sp-footer");
+    // el botón del visor se retira al entrar en el epílogo de las llaves o en el pie (pie global)
+    // y no vuelve mientras estén en pantalla ni al dejarlos atrás; reaparece al regresar a la pintura
+    const finales = Array.from(document.querySelectorAll(".lp-epilogo, .sp-footer"));
+    const fuera = new Map<Element, boolean>();
     const ioPie = new IntersectionObserver(
-      ([e]) => {
-        const pasado = e.boundingClientRect.top < 0;
-        if (zonaRef.current) zonaRef.current.dataset.oculto = e.isIntersecting || pasado ? "1" : "";
+      (es) => {
+        for (const e of es) fuera.set(e.target, e.isIntersecting || e.boundingClientRect.top < 0);
+        const oculto = Array.from(fuera.values()).some(Boolean);
+        if (zonaRef.current) zonaRef.current.dataset.oculto = oculto ? "1" : "";
       },
       { rootMargin: "0px 0px -96px 0px", threshold: 0 },
     );
-    if (pie) ioPie.observe(pie);
+    finales.forEach((n) => ioPie.observe(n));
 
     // pintura real: 1576 en pantallas amplias, 1200 en móvil
     const img = new Image();
