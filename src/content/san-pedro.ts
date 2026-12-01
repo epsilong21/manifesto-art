@@ -91,6 +91,55 @@ export const INTERPRETACION = [
   "En esta experiencia la luz se retira con cada negación porque lo que se pierde no es material, y vuelve de otra manera: no como estaba. Es una lectura de MANIFESTO, no un dato de la pintura ni de los Evangelios.",
 ];
 
+/**
+ * Epílogo «Las llaves de Pedro». La pintura NO representa las llaves: es un
+ * símbolo posterior, de la tradición de la Iglesia sobre Pedro (Mateo 16:18–19
+ * y la heráldica de la Santa Sede). Se enlaza aparte, por el tema común —Pedro—,
+ * nunca como lectura de esta obra. Fuentes verificadas el 1 de diciembre de 2026.
+ */
+export const LLAVES = {
+  ojo: "Epílogo",
+  titulo: "Las llaves de Pedro",
+  intro:
+    "La pintura no representa estas llaves: son un símbolo posterior, de la tradición de la Iglesia sobre Pedro. Este epílogo las explora aparte, como una instalación propia.",
+  mateo: {
+    v18: "Mas yo también te digo, que tú eres Pedro, y sobre esta piedra edificaré mi iglesia; y las puertas del infierno no prevalecerán contra ella.",
+    v19: "Y á ti daré las llaves del reino de los cielos; y todo lo que ligares en la tierra será ligado en los cielos; y todo lo que desatares en la tierra será desatado en los cielos.",
+    fuente: "Mateo 16:18–19, Reina-Valera Antigua",
+  },
+  oro: {
+    nombre: "La llave dorada",
+    texto: "En el escudo de la Santa Sede, la llave de oro va a la derecha: alude al poder en el reino de los cielos.",
+  },
+  plata: {
+    nombre: "La llave plateada",
+    texto: "La llave de plata va a la izquierda: indica la autoridad espiritual del papado en la tierra.",
+  },
+  cordon:
+    "Un cordón las une en el escudo: el vínculo entre ambos poderes. Son insignia de la Santa Sede desde el siglo XIV, dispuestas en aspa como la cruz de San Andrés.",
+  convergenciaTitulo: "Lo que las llaves unen",
+  convergencia: [
+    "Pedro negó tres veces y lloró. Después, la tradición le confía las llaves: no a un hombre sin culpa, sino a uno que ya había fallado.",
+    "Leído junto a esta pintura —y no en ella—, el símbolo sugiere que la autoridad de Pedro no borra la negación: la contiene. Lo que se ata y se desata en el cielo pasa primero por alguien que conoció el propio fracaso.",
+  ],
+  convergenciaNota:
+    "Interpretación de MANIFESTO: conecta un símbolo posterior (las llaves) con esta pintura por su tema común —Pedro—, no porque la obra las represente.",
+  fuentes: [
+    {
+      label: "Basílica de San Pedro — significado de las llaves",
+      href: "https://www.basilicasanpietro.va/en/faq/what-is-the-meaning-of-the-keys-that-decorate-st-peters-basilica",
+    },
+    {
+      label: "Santa Sede — Stemma, bandiera e sigillo (Ciudad del Vaticano)",
+      href: "https://www.vatican.va/news_services/press/documentazione/documents/sp_ss_scv/insigne/sp_ss_scv_stemma-bandiera-sigillo_en.html",
+    },
+    {
+      label: "Mateo 16:18–19 (Reina-Valera Antigua)",
+      href: "https://www.biblegateway.com/passage/?search=Matthew+16%3A18-19&version=RVA",
+    },
+  ],
+};
+
 export const CREDITOS = {
   imagen:
     "Reproducción: fotografía de la pintura publicada en Wikimedia Commons («The penitent Saint Peter.jpg», 1576 × 2000 px), clasificada allí como dominio público; su crédito remite a Sotheby's, Nueva York, 5 de junio de 2014, lote 31. La obra es la que Christie's vendió en 2024 como taller de Ribera. Prototipo local: antes de cualquier publicación hay que revisar las condiciones de uso en cada jurisdicción.",

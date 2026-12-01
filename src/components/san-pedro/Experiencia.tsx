@@ -14,6 +14,7 @@ import {
   SP_IMG,
 } from "@/content/san-pedro";
 import { type Estado, acercar, estadoEn } from "./linea";
+import { LlavesPedro } from "./LlavesPedro";
 import {
   type NegacionState,
   type Rect,
@@ -364,6 +365,7 @@ export function Experiencia() {
           />
         </figure>
         <Contenido />
+        <LlavesPedro />
       </div>
     );
   }
@@ -393,6 +395,7 @@ export function Experiencia() {
           <Contenido />
         </div>
       </div>
+      <LlavesPedro />
       {visor}
     </>
   );
