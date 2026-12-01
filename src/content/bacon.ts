@@ -9,6 +9,14 @@ export const FICHA: [string, string][] = [
   ["Paradero", "Colección privada (Murderme Collection)"],
 ];
 
+export const CUERPO = {
+  titulo: "El cuerpo como territorio",
+  parrafos: [
+    "En esta interpretación, la crucifixión deja de ser únicamente una imagen de sacrificio para convertirse en una pregunta sobre la fragilidad del cuerpo.",
+    "La figura que encontrarás no reproduce la pintura de Bacon: toma de ella solo un cuerpo que cuelga. Es una creación original de MANIFESTO: materia suspendida entre la tensión, la herida y la posibilidad de desaparecer.",
+  ],
+};
+
 /** Lo que se sostiene con fuente. Lo que no, va en INTERPRETACION_DOC. */
 export const DOCUMENTADO = [
   "Es una de las primeras pinturas que Bacon dio por buenas: es un pintor de poco más de veinte años y todavía no es «Francis Bacon, el pintor». Años después descartaría gran parte de lo que hizo antes de 1944.",

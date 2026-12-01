@@ -6,7 +6,7 @@ import { Instalacion } from "@/components/bacon/Instalacion";
 import { Negativo } from "@/components/bacon/Negativo";
 import { Umbral } from "@/components/bacon/Umbral";
 import { PieObra } from "@/components/sprint/PieObra";
-import { COMPRENDER, CREDITOS, DOCUMENTADO, FICHA, INTERPRETACION_DOC, PUENTE } from "@/content/bacon";
+import { COMPRENDER, CREDITOS, CUERPO, DOCUMENTADO, FICHA, INTERPRETACION_DOC, PUENTE } from "@/content/bacon";
 import { cormorant } from "@/lib/fonts/cormorant";
 import "../../sprint.css";
 import "./bacon.css";
@@ -41,14 +41,11 @@ export default function BaconV1Page() {
               ))}
             </dl>
             <a className="bc-bajar" href="#interpretacion">Una interpretación de MANIFESTO ↓</a>
+            <div className="bc-cuerpo">
+              <h2 className="bc-cuerpo__h">{CUERPO.titulo}</h2>
+              {CUERPO.parrafos.map((t) => <p key={t}>{t}</p>)}
+            </div>
           </div>
-        </section>
-
-        <section className="bc-doc" aria-labelledby="bc-doc-h">
-          <h2 id="bc-doc-h" className="bc-etiqueta bc-etiqueta--doc">Documentado</h2>
-          <ul>{DOCUMENTADO.map((t) => <li key={t}>{t}</li>)}</ul>
-          <h2 className="bc-etiqueta bc-etiqueta--int">Lecturas, no hechos</h2>
-          <ul>{INTERPRETACION_DOC.map((t) => <li key={t}>{t}</li>)}</ul>
         </section>
 
         <div id="interpretacion" className="bc-umbral" role="separator" aria-label="Aquí empieza la interpretación de MANIFESTO">
@@ -63,6 +60,14 @@ export default function BaconV1Page() {
 
         <Instalacion />
         <Umbral />
+
+        <section className="bc-doc" aria-labelledby="bc-doc-h">
+          <h2 id="bc-doc-h" className="bc-etiqueta bc-etiqueta--doc">Documentado</h2>
+          <ul>{DOCUMENTADO.map((t) => <li key={t}>{t}</li>)}</ul>
+          <h2 className="bc-etiqueta bc-etiqueta--int">Lecturas, no hechos</h2>
+          <ul>{INTERPRETACION_DOC.map((t) => <li key={t}>{t}</li>)}</ul>
+        </section>
+
         <Negativo />
         <Epilogo />
 

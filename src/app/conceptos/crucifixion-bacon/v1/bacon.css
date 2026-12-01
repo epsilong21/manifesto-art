@@ -36,13 +36,19 @@ html:has(.theme-bacon) { background: #090605; }
 .bc-ficha dd { margin: 0; }
 .bc-bajar { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--c-accent); text-decoration: none; border-bottom: 1px solid currentColor; }
 @media (min-width: 56rem) {
-  .bc-hero { grid-template-columns: minmax(0, 1fr) minmax(0, 28rem); align-items: center; gap: clamp(2rem, 5vw, 5rem); min-height: calc(100svh - 5rem); }
-  .bc-hero__img { width: min(100%, calc(76svh * 600 / 781), 30rem); justify-self: end; }
-  .bc-hero__fig { justify-self: end; }
+  .bc-hero { grid-template-columns: minmax(0, 36rem) minmax(28rem, 1fr); align-items: start; gap: clamp(2rem, 5vw, 5rem); min-height: calc(100svh - 5rem); padding-inline: max(var(--mf-gutter), calc((100% - 88rem) / 2)); }
+  .bc-hero__fig { justify-self: start; }
+  .bc-hero__img { width: min(100%, calc(76svh * 600 / 781), 36rem); }
+  .bc-hero__texto { max-width: none; }
 }
 
+/* ── El cuerpo como territorio (bloque interpretativo en el hero) ── */
+.bc-cuerpo { margin-top: 1.75rem; display: grid; gap: 0.65rem; padding-top: 1.5rem; border-top: 1px solid var(--c-line); }
+.bc-cuerpo__h { margin: 0; font-family: var(--f-display); font-weight: 500; font-style: italic; font-size: clamp(1.3rem, 1.1rem + 1vw, 1.9rem); line-height: 1.1; text-wrap: balance; }
+.bc-cuerpo p { margin: 0; font-family: var(--f-display); font-size: clamp(1rem, 0.95rem + 0.3vw, 1.15rem); line-height: 1.55; color: var(--c-muted); text-wrap: pretty; }
+
 /* ── Documentado ── */
-.bc-doc { padding: 0 var(--mf-gutter) clamp(2.5rem, 6vw, 4rem); max-width: 54rem; margin-inline: auto; display: grid; gap: 0.75rem; }
+.bc-doc { padding: clamp(2.5rem, 6vw, 4rem) var(--mf-gutter); max-width: 54rem; margin-inline: auto; display: grid; gap: 0.75rem; }
 .bc-doc ul { margin: 0 0 1.25rem; padding-left: 1.1rem; display: grid; gap: 0.7rem; line-height: 1.6; max-width: var(--mf-measure); }
 .bc-doc li::marker { color: var(--c-sangre); }
 .bc-etiqueta { margin: 0; font-family: inherit !important; font-size: 0.8125rem; letter-spacing: 0.14em; text-transform: uppercase; font-weight: 500 !important; color: var(--c-muted); }
@@ -201,10 +207,12 @@ html:has(.theme-bacon) { background: #090605; }
 
 @media (prefers-reduced-motion: reduce) { .bc-mando__eco, .bc-mando__guia { transition: none; } }
 @media (min-width: 56rem) {
-  .bc-lienzo { height: min(86svh, 56rem); margin-inline: var(--mf-gutter); border: 1px solid var(--c-line); }
+  .bc-lienzo { height: min(86svh, 56rem); margin-inline: max(var(--mf-gutter), calc((100% - 88rem) / 2)); border: 1px solid var(--c-line); }
+  .bc-inst__cab { padding-inline: max(var(--mf-gutter), calc((100% - 88rem) / 2)); }
   .bc-inst__panel {
     grid-template-columns: minmax(0, 1fr) minmax(22rem, 30rem); grid-template-rows: auto auto auto 1fr; grid-template-areas: "actos mandos" "pista mandos" "acto mandos" "libre mandos";
     column-gap: clamp(2rem, 4vw, 4rem); align-items: start;
+    padding-inline: max(var(--mf-gutter), calc((100% - 88rem) / 2));
   }
   .bc-actos { grid-area: actos; }
   .bc-pista { grid-area: pista; }
@@ -327,7 +335,9 @@ html:has(.theme-bacon) { background: #090605; }
 @media (hover: hover) { .bc-neg__plano:hover, .bc-neg__separar:hover, .bc-neg__reunir:hover { color: var(--c-ink); border-color: var(--c-muted); } }
 .bc-neg__ay { margin: 0; flex-basis: 100%; font-size: 0.8125rem; line-height: 1.4; color: var(--c-muted); }
 @media (min-width: 56rem) {
-  .bc-neg__escena { height: min(86svh, 56rem); max-height: none; margin-inline: var(--mf-gutter); border: 1px solid var(--c-line); }
+  .bc-neg__escena { height: min(86svh, 56rem); max-height: none; margin-inline: max(var(--mf-gutter), calc((100% - 88rem) / 2)); border: 1px solid var(--c-line); }
+  .bc-neg__cab { padding-inline: max(var(--mf-gutter), calc((100% - 88rem) / 2)); }
+  .bc-neg__mandos { padding-inline: max(var(--mf-gutter), calc((100% - 88rem) / 2)); }
 }
 @media (min-width: 40rem) and (max-height: 30rem) { .bc-neg__escena { height: calc(100svh - 1rem); } }
 
