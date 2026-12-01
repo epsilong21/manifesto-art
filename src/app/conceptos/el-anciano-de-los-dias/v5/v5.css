@@ -262,14 +262,26 @@
   .v5-escenario:has(.v5-eleccion) .an-guia { display: none; }
 }
 
-/* Modo cinematográfico: se retiran los paneles editoriales, los mandos manuales y el menú de tramos (display: none:
-   ni se ven, ni se enfocan, ni bloquean clics, ni los anuncian los lectores de pantalla). El velo cede para que la instalación respire. */
-.v5-escenario[data-modo="cine"] .v5-texto,
+/* Modo cinematográfico: mandos, menú, guía y barra desaparecen en todos los tamaños.
+   El texto narrativo se oculta en móvil (sin espacio junto al reproductor) pero permanece
+   en escritorio, al pie del panel izquierdo; el título ya aparece centrado en v5-cine-zona. */
 .v5-escenario[data-modo="cine"] .v5-mando,
 .v5-escenario[data-modo="cine"] .an-nav,
 .v5-escenario[data-modo="cine"] .an-guia,
 .v5-escenario[data-modo="cine"] .an-manual,
 .v5-escenario[data-modo="cine"] .an-barra { display: none; }
+@media (max-width: 55.99rem) {
+  .v5-escenario[data-modo="cine"] .v5-texto { display: none; }
+}
+@media (min-width: 56rem) {
+  .v5-escenario[data-modo="cine"] .v5-texto { align-content: end; }
+  .v5-escenario[data-modo="cine"] .v5-texto .an-kicker,
+  .v5-escenario[data-modo="cine"] .v5-texto .an-titulo,
+  .v5-escenario[data-modo="cine"] .v5-texto .an-autor,
+  .v5-escenario[data-modo="cine"] .v5-texto .an-mas,
+  .v5-escenario[data-modo="cine"] .v5-texto .an-btn,
+  .v5-escenario[data-modo="cine"] .v5-texto .an-fin { display: none; }
+}
 .v5-escenario[data-modo="cine"] .v5-velo { opacity: 0.55; }
 .v5-escenario[data-modo="cine"] .v5-lienzo--mover { cursor: default; }
 
