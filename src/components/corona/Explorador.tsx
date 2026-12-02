@@ -343,37 +343,35 @@ export function Explorador() {
             )}
           </div>
 
-          <div className="co-explorador__acciones">
-            {activo >= 0 ? (
-              <>
-                {activo > 0 && (
-                  <button
-                    type="button"
-                    className="co-explorador__accion co-explorador__accion--prev"
-                    onClick={() => ir(activo - 1)}
-                  >
-                    ← {DESCUBRIMIENTOS[activo - 1].titulo}
-                  </button>
-                )}
-                {activo < DESCUBRIMIENTOS.length - 1 && (
-                  <button
-                    type="button"
-                    className="co-explorador__accion co-explorador__accion--next"
-                    onClick={() => ir(activo + 1)}
-                  >
-                    {DESCUBRIMIENTOS[activo + 1].titulo} →
-                  </button>
-                )}
+          {activo >= 0 && (
+            <div className="co-explorador__acciones">
+              {activo > 0 && (
                 <button
                   type="button"
-                  className="co-explorador__accion co-explorador__accion--volver"
-                  onClick={() => ir(-1)}
+                  className="co-explorador__accion co-explorador__accion--prev"
+                  onClick={() => ir(activo - 1)}
                 >
-                  Ver el conjunto
+                  ← {DESCUBRIMIENTOS[activo - 1].titulo}
                 </button>
-              </>
-            ) : null}
-          </div>
+              )}
+              {activo < DESCUBRIMIENTOS.length - 1 && (
+                <button
+                  type="button"
+                  className="co-explorador__accion co-explorador__accion--next"
+                  onClick={() => ir(activo + 1)}
+                >
+                  {DESCUBRIMIENTOS[activo + 1].titulo} →
+                </button>
+              )}
+              <button
+                type="button"
+                className="co-explorador__accion co-explorador__accion--volver"
+                onClick={() => ir(-1)}
+              >
+                Ver el conjunto
+              </button>
+            </div>
+          )}
         </div>
       </div>
 
