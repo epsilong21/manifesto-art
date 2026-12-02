@@ -156,9 +156,15 @@ export function Experiencia() {
     const dibujar = (t: number) =>
       pintar(st, actual, t, escalarRect(base, escalaDe(actual.escala, lado)), base, pun);
 
+    // u=1.0 es el momento en que la pintura alcanza su mayor luminosidad (luz=1, escala=1).
+    // A partir de ahí el estado visual se fija en ese pico: solo desaparece por el clip-path
+    // natural de sp-escena cuando el usuario sale de la experiencia.
+    const estadoPico = estadoEn(1.0);
+    const estadoNarrativo = (u: number) => u >= 1.0 ? estadoPico : estadoEn(u);
+
     const fijo = () => {
       // reduced-motion: un fotograma por cambio, sin interpolar
-      objetivo = estadoEn(posicionU());
+      objetivo = estadoNarrativo(posicionU());
       Object.assign(actual, objetivo);
       st.cargada = 1;
       dibujar(0);
@@ -173,7 +179,7 @@ export function Experiencia() {
       const dt = Math.min(0.1, (now - (ultimo || now - FRAME_MS)) / 1000);
       ultimo = now;
       if (!t0) t0 = now;
-      objetivo = estadoEn(posicionU());
+      objetivo = estadoNarrativo(posicionU());
       acercar(actual, objetivo, dt, 0.16);
       st.cargada = Math.min(1, st.cargada + dt * 0.7);
       pun[0] += (punObj[0] - pun[0]) * Math.min(1, dt * 3);
@@ -220,13 +226,9 @@ export function Experiencia() {
       window.addEventListener("pointermove", onPointer, { passive: true });
     document.addEventListener("visibilitychange", onVis);
 
-    // una vez que el usuario llega al epílogo la pintura no vuelve a aparecer
-    let finalizado = false;
-
     const io = new IntersectionObserver(
       ([e]) => {
         visible = e.isIntersecting;
-        if (finalizado) return;
         cv.style.visibility = visible ? "" : "hidden";
         if (visible) arrancar();
         else parar();
@@ -244,11 +246,6 @@ export function Experiencia() {
         for (const e of es) fuera.set(e.target, e.isIntersecting || e.boundingClientRect.top < 0);
         const oculto = Array.from(fuera.values()).some(Boolean);
         if (zonaRef.current) zonaRef.current.dataset.oculto = oculto ? "1" : "";
-        if (oculto && !finalizado) {
-          finalizado = true;
-          parar();
-          cv.style.visibility = "hidden";
-        }
       },
       { rootMargin: "0px 0px -96px 0px", threshold: 0 },
     );
