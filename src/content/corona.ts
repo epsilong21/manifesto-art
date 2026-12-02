@@ -91,7 +91,7 @@ export const PUENTE = {
   antes:
     "Una corona puede parecer ligera hasta que deja de ser un símbolo y se convierte en una fuerza.",
   despues:
-    "MANIFESTO no reproduce la escena. Separa la corona de la cabeza y la convierte en una estructura que responde a la presión.",
+    "MANIFESTO no reproduce la escena. Separa la corona de la cabeza y la convierte en una estructura que se construye ante los ojos.",
 };
 
 export const UMBRAL = {
@@ -109,7 +109,7 @@ export const COMPRENDER = [
   {
     pregunta: "¿Qué representa la corona en la instalación?",
     respuesta:
-      "No es un objeto religioso: es una estructura de presión. Al comprimirla, el visitante experimenta cómo una forma aparentemente ligera puede concentrar una fuerza invisible. La corona no cambia de material; lo que cambia es la relación entre su forma y el espacio que ocupa.",
+      "No es un objeto religioso: es una estructura que se ensambla. Al construirla, el visitante recorre el camino inverso al que siguió alguien que tomó ramas y las dobló hasta cerrar la forma. La corona no cambia de material; lo que cambia es la relación entre sus partes.",
   },
   {
     pregunta: "¿Qué son los tres descubrimientos?",
@@ -119,7 +119,7 @@ export const COMPRENDER = [
   {
     pregunta: "¿Cómo se relaciona la experiencia con la pintura?",
     respuesta:
-      "El recorrido comienza con la pintura completa, se detiene en tres detalles y luego aísla la corona para explorarla como estructura. Es una lectura visual progresiva: de la contemplación al descubrimiento, del descubrimiento a la presión.",
+      "El recorrido comienza con la pintura completa, se detiene en tres detalles y luego aísla la corona para explorarla como estructura. Es una lectura visual progresiva: de la contemplación al descubrimiento, del descubrimiento a la construcción.",
   },
 ];
 
@@ -150,36 +150,36 @@ export const INTERPRETACION_MANIFESTO = [
 
 /** Cinco momentos narrativos para el Acto III — Interpretación de MANIFESTO. */
 export const ACTO_III = {
-  titulo: "El peso invisible",
+  titulo: "La rama que se cierra",
   intro:
-    "Reni la pintó como si no pesara. Ligera, casi ornamental. Pero una corona de espinas es una estructura de ramas secas, nudos y puntas que convergen hacia el centro. Aquí, la corona se separa de la pintura y responde a una sola variable: la presión que tú ejerces.",
-  instruccion: "Arrastra la corona hacia abajo para sentir su resistencia — o usa el control.",
+    "La corona no llegó hecha. Alguien tomó ramas de espinos —secas, nudosas, con puntas que convergen hacia dentro— y las dobló, y las entrelazó, hasta que la forma cerró sobre sí misma. Aquí, el proceso se recorre desde el principio: una sola rama, y el camino hasta la corona.",
+  instruccion: "Arrastra la corona hacia arriba para construirla — o usa el control.",
   momentos: [
     {
       techo: 0.08,
       texto:
-        "A primera vista, la corona parece descansar. Su dureza permanece contenida entre la luz y el silencio.",
+        "Una rama de espinos. Todavía recta, todavía sin forma. Las puntas apuntan hacia afuera.",
     },
     {
       techo: 0.28,
       texto:
-        "Lo que parecía un ornamento revela su naturaleza. Cada rama ofrece resistencia.",
+        "Las ramas comienzan a doblarse. La forma empieza a describir un arco.",
     },
     {
       techo: 0.52,
       texto:
-        "La forma comienza a ceder. Las espinas convergen y la tensión ocupa el espacio que antes permanecía vacío.",
+        "El círculo se cierra a medias. Las espinas ya apuntan hacia dentro, hacia el centro del anillo.",
     },
     {
       techo: 0.78,
       texto:
-        "La presión transforma la materia. La serenidad que vemos en el cuadro adquiere aquí una dimensión física.",
+        "La estructura se completa. Ramas, nudos y espinas forman una sola pieza.",
     },
     {
       techo: 1.01,
       texto:
-        "La forma ha cedido. Sin embargo, la dignidad que reconocemos en el rostro permanece intacta.",
+        "La corona. Lo que en la pintura parece ornamental es esto: materia retorcida que converge.",
     },
   ],
-  liberacion: "Liberar la presión",
+  liberacion: "Desensamblar",
 };

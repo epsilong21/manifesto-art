@@ -340,29 +340,29 @@ void main(){
   float pr = uPresion;
   vec3 n = aNrm;
 
-  // Se comprime solo el eje de cada rama; su grosor se conserva (y crece un poco)
+  // Ensamblaje: pr=0 → rama plana horizontal, pr=1 → corona completa
   vec3 c = aCen;
   float th = atan(c.z, c.x);
-  vec2 dir = c.xz / max(length(c.xz), 0.0001);
 
-  float buck = pr * (0.055 * sin(3.0 * th + 1.0) + 0.03 * sin(5.0 * th + 2.0) + 0.02 * sin(2.0 * th));
-  c.xz += dir * buck;
+  // Aplana el anillo en z (rama) y lo estira en x; a pr=1 recupera la forma circular
+  float buildZ = mix(0.0, 1.0, pr);
+  float buildX = mix(1.35, 1.0, pr);
+  c.z *= buildZ;
+  c.x *= buildX;
 
-  float sw = pr * 0.3 * sin(2.0 * th + 0.8);
-  float cs = cos(sw), sn = sin(sw);
-  c.xz = vec2(cs * c.x - sn * c.z, sn * c.x + cs * c.z);
-
-  c.xz *= vec2(mix(1.0, 0.52, pr), mix(1.0, 0.74, pr));
-  c.y = c.y * mix(1.0, 1.25, pr) + pr * (0.05 * sin(2.0 * th + 0.5) - 0.02);
+  // Leve rebote mientras las ramas se curvan hacia su lugar
+  float settle = pr * (1.0 - pr) * 0.12 * sin(th * 2.5 + 1.4);
+  c.y += settle;
+  c.y *= mix(0.85, 1.0, pr);
 
   float tt = aMeta.y;
   if (tt > 0.0) {
-    vec2 toC = -normalize(c.xz + vec2(0.0001));
-    c.xz += toC * pr * 0.09 * tt;
-    c.y -= pr * 0.05 * tt;
+    // A pr=0 las espinas apuntan hacia afuera (rama suelta); a pr=1 orientación natural
+    vec2 fromC = normalize(c.xz + vec2(0.0001));
+    c.xz += fromC * (1.0 - pr) * 0.07 * tt;
   }
 
-  vec3 p = c + (aPos - aCen) * mix(1.0, 1.12, pr);
+  vec3 p = c + (aPos - aCen) * mix(0.9, 1.0, pr);
 
 
   float cy = cos(uYaw), sy2 = sin(uYaw);
@@ -439,17 +439,17 @@ void main(){
   vec3 thornCol = mix(body * vec3(0.62, 0.55, 0.5), vec3(0.46, 0.34, 0.21) * (0.7 + 0.5 * h), smoothstep(0.25, 0.95, tt));
   body = mix(body, thornCol, isThorn);
 
-  /* Iluminación evoluciona con la presión: luz más rasante y dura en compresión */
-  vec3 L1_base = normalize(vec3(-0.55, 0.8, 0.5));
-  vec3 L1_tense = normalize(vec3(-0.78, 0.38, 0.18));
-  vec3 L1 = normalize(mix(L1_base, L1_tense, pr * 0.65));
+  /* Iluminación evoluciona con el ensamblaje: luz más cálida y rica al completarse */
+  vec3 L1_base = normalize(vec3(-0.4, 0.65, 0.4));
+  vec3 L1_full = normalize(vec3(-0.55, 0.85, 0.5));
+  vec3 L1 = normalize(mix(L1_base, L1_full, pr * 0.65));
   vec3 L2 = normalize(vec3(0.75, 0.25, -0.7));
   vec3 L3 = normalize(vec3(0.5, -0.4, 0.6));
-  float keyInt = mix(1.25, 1.65, pr * 0.55);
-  vec3 keyCold = mix(vec3(1.0, 0.76, 0.5), vec3(0.95, 0.72, 0.42), pr * 0.35);
+  float keyInt = mix(1.1, 1.55, pr * 0.6);
+  vec3 keyCold = mix(vec3(0.95, 0.72, 0.42), vec3(1.0, 0.78, 0.52), pr * 0.4);
   vec3 key = keyCold * keyInt * (1.0 - 0.1 * uAtm);
-  vec3 rimL = vec3(0.9, 0.5, 0.24) * mix(0.9, 0.55, pr * 0.5);
-  vec3 fill = vec3(0.18, 0.2, 0.28) * mix(0.25, 0.1, pr * 0.6);
+  vec3 rimL = vec3(0.9, 0.5, 0.24) * mix(0.55, 1.0, pr);
+  vec3 fill = vec3(0.18, 0.2, 0.28) * mix(0.15, 0.25, pr);
 
   float ao = vMeta.x;
   float aoBoost = 1.0 + pr * 0.25;
@@ -492,9 +492,9 @@ void main(){
   q.x *= uAspect * 0.75;
   float r = length(q * vec2(0.9, 1.0));
   vec3 base = vec3(0.03, 0.024, 0.017);
-  vec3 warm = mix(vec3(0.17, 0.1, 0.045), vec3(0.2, 0.06, 0.03), pr * 0.5);
+  vec3 warm = mix(vec3(0.07, 0.04, 0.02), vec3(0.18, 0.1, 0.045), pr);
   float halo = exp(-r * r * 2.2);
-  vec3 col = base + warm * halo * (0.6 - 0.2 * pr);
+  vec3 col = base + warm * halo * (0.35 + 0.25 * pr);
   float d = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453);
   col += (d - 0.5) / 255.0;
   /* Alpha: transparente en los bordes del canvas para integración con el fondo */

@@ -216,7 +216,7 @@ export function CoronaPresion() {
       const el = cajaRef.current;
       if (!el) return;
       const deltaY = e.clientY - dragStartYRef.current;
-      applyPressure(dragStartPressureRef.current + (deltaY / el.clientHeight) * DRAG_SENSITIVITY);
+      applyPressure(dragStartPressureRef.current - (deltaY / el.clientHeight) * DRAG_SENSITIVITY);
     },
     [applyPressure],
   );
@@ -235,8 +235,8 @@ export function CoronaPresion() {
     (e: React.KeyboardEvent) => {
       const st = stateRef.current;
       if (!st) return;
-      if (e.key === "ArrowUp" || e.key === "ArrowLeft") applyPressure(st.presion - 0.05);
-      else if (e.key === "ArrowDown" || e.key === "ArrowRight") applyPressure(st.presion + 0.05);
+      if (e.key === "ArrowUp" || e.key === "ArrowRight") applyPressure(st.presion + 0.05);
+      else if (e.key === "ArrowDown" || e.key === "ArrowLeft") applyPressure(st.presion - 0.05);
       else return;
       e.preventDefault();
     },
@@ -251,7 +251,7 @@ export function CoronaPresion() {
 
   if (fallback) {
     return (
-      <section className="co-corona" aria-label="El peso invisible">
+      <section className="co-corona" aria-label={ACTO_III.titulo}>
         <header className="co-corona__cab">
           <p className="co-kicker co-kicker--dark" aria-hidden="true">Acto III</p>
           <h2 className="co-corona__h">{ACTO_III.titulo}</h2>
@@ -268,7 +268,7 @@ export function CoronaPresion() {
       ref={seccionRef}
       className="co-corona"
       style={{ "--co-presion": presion } as React.CSSProperties}
-      aria-label="El peso invisible"
+      aria-label={ACTO_III.titulo}
     >
       <div className="co-corona__composicion">
         {/* ── Zona escultórica: canvas ─────────────── */}
@@ -282,12 +282,12 @@ export function CoronaPresion() {
           onKeyDown={onKey}
           tabIndex={0}
           role="img"
-          aria-label={`Corona de espinas tridimensional. Presión actual: ${presionPct} por ciento. ${momentoTexto} Arrastra hacia abajo para comprimir.`}
+          aria-label={`Corona de espinas tridimensional. Construcción actual: ${presionPct} por ciento. ${momentoTexto} Arrastra hacia arriba para construir.`}
         >
           <canvas ref={canvasRef} aria-hidden="true" />
           {!interacted && (
             <p className="co-corona__pista" aria-hidden="true">
-              <span className="co-corona__pista-flecha" aria-hidden="true">↓</span>
+              <span className="co-corona__pista-flecha" aria-hidden="true">↑</span>
               Arrastra la corona
             </p>
           )}
@@ -323,8 +323,8 @@ export function CoronaPresion() {
             </div>
 
             <label htmlFor="corona-presion" className="co-corona__label">
-              <span className="co-corona__label-izq">El reposo</span>
-              <span className="co-corona__label-der">Compresión máxima</span>
+              <span className="co-corona__label-izq">Rama suelta</span>
+              <span className="co-corona__label-der">Corona completa</span>
             </label>
             <input
               id="corona-presion"
@@ -335,7 +335,7 @@ export function CoronaPresion() {
               step="0.01"
               value={presion}
               onChange={onSlider}
-              aria-label="Nivel de presión sobre la corona"
+              aria-label="Progreso de construcción de la corona"
               aria-valuemin={0}
               aria-valuemax={100}
               aria-valuenow={presionPct}
