@@ -337,26 +337,32 @@ out vec3 vMeta;
 out vec2 vUv;
 
 void main(){
-  float pr = uPresion;
+  float PI  = 3.14159265;
+  float TAU = 6.28318530;
+  float pr  = uPresion;
   vec3 n = aNrm;
 
-  // Morph real: cada hebra pasa de palo recto a anillo de corona.
-  // Separamos posición = centro + offset de sección transversal.
-  // El offset (grosor de hebra) se conserva; solo se interpola el centro.
-  vec3 dispToCen = aPos - aCen;
-  float th = atan(aCen.z, aCen.x);  // -PI .. PI según posición en el anillo
+  // Construcción progresiva: solo se pinta el arco ya construido.
+  // normTh = posición angular del vértice en el anillo, 0..1 (empieza en th=0).
+  float thV    = atan(aCen.z, aCen.x);
+  float normTh = mod(thV / TAU, 1.0);
 
-  // Centro de la hebra en estado de «rama»: linealiza el anillo en un palo horizontal
-  // th / PI mapea -PI..PI → -1..1; multiplicar por 0.78 (≈ R0*1.4) da la longitud del palo
-  vec3 branchCen = vec3(th / 3.14159 * 0.78, aCen.y * 0.28, 0.0);
+  // Frente de construcción: 7 % al inicio (un trozo corto = rama recta) → 100 %
+  float front  = mix(0.07, 1.01, pr);
+  float tipLen = 0.06;   // zona en que la punta se va afilando
 
-  // Leve sacudida de ensamblaje a mitad del recorrido
-  float wobble = pr * (1.0 - pr) * 0.07 * sin(th * 3.0 + 1.5);
-  branchCen.y += wobble;
+  // Más allá del frente: triángulo degenerado (nada se dibuja)
+  if (normTh > front + tipLen) {
+    gl_Position = vec4(0.0, 0.0, 2.0, 1.0);
+    return;
+  }
 
-  // Interpolar centro: rama → corona
-  vec3 c = mix(branchCen, aCen, pr);
-  vec3 p = c + dispToCen;
+  // Afilo de la punta de la rama: sección transversal colapsa hacia el centro de la hebra
+  float distToFront = front - normTh;
+  float tipScale = clamp(distToFront / tipLen, 0.0, 1.0);
+  tipScale = tipScale * tipScale * (3.0 - 2.0 * tipScale);   // smoothstep suave
+
+  vec3 p = aCen + (aPos - aCen) * tipScale;
 
 
   float cy = cos(uYaw), sy2 = sin(uYaw);
