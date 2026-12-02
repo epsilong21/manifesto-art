@@ -323,7 +323,7 @@
   position: relative;
   z-index: 1;
   text-align: center;
-  padding: clamp(3rem, 7svh, 5rem) var(--co-gutter) clamp(1.5rem, 3svh, 2.5rem);
+  padding: clamp(6rem, 12svh, 9rem) var(--co-gutter) clamp(1.5rem, 3svh, 2.5rem);
   max-width: 50rem;
   margin-inline: auto;
 }
