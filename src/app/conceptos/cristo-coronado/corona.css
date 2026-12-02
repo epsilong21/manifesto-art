@@ -1248,13 +1248,13 @@
 }
 
 @media (scripting: enabled) {
-  .co-cierre__monumento img {
+  .co-cierre__monumento:not(.co-cierre__monumento--estatica) img {
     --luz: 0%;
     --luz-x: 48%;
     --luz-y: 35%;
   }
 
-  .co-cierre__monumento::after {
+  .co-cierre__monumento:not(.co-cierre__monumento--estatica)::after {
     opacity: 0;
   }
 

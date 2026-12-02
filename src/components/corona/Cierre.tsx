@@ -73,39 +73,16 @@ export function CierreHero() {
 }
 
 export function Cierre() {
-  const secRef = useRef<HTMLElement>(null);
-
-  useEffect(() => {
-    const sec = secRef.current;
-    if (!sec) return;
-    const items = sec.querySelectorAll<HTMLElement>("[data-reveal]");
-    if (!items.length) return;
-    const obs = new IntersectionObserver(
-      (entries) => {
-        for (const e of entries) {
-          if (e.isIntersecting) {
-            (e.target as HTMLElement).dataset.visible = "";
-            obs.unobserve(e.target);
-          }
-        }
-      },
-      { threshold: 0.35 },
-    );
-    items.forEach((el) => obs.observe(el));
-    return () => obs.disconnect();
-  }, []);
-
   const srcSet = CORONA_IMG.anchos
     .map((w) => `${BASE}${CORONA_IMG.base}-${w}.webp ${w}w`)
     .join(", ");
 
   return (
     <section
-      ref={secRef}
       className="co-cierre"
       aria-label="Lo que permanece"
     >
-      <div className="co-cierre__monumento" data-reveal>
+      <div className="co-cierre__monumento co-cierre__monumento--estatica">
         <img
           src={`${BASE}${CORONA_IMG.base}-1200.webp`}
           srcSet={srcSet}
