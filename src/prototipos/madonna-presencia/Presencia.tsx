@@ -85,7 +85,6 @@ export function Presencia() {
   const [opciones, setOpciones] = useState(false);
   const [ventana, setVentana] = useState({ x: 0, y: 0, w: 0, h: 0 });
   const [arq, setArq] = useState<Cavidad>(false);
-  const [cierreAuto, setCierreAuto] = useState(false);
 
   const apiRef = useRef<InstalacionApi>(null);
   const sliderRef = useRef<HTMLInputElement>(null);
@@ -95,7 +94,6 @@ export function Presencia() {
   const capaRef = useRef<HTMLElement>(null);
   const marcoRef = useRef<(HTMLImageElement & SVGSVGElement) | null>(null);
   const principalRef = useRef<HTMLButtonElement>(null);
-  const cierreTimerRef = useRef(0);
   const regRef = useRef<Encuadre>(ENCUADRE0);
   const vpRef = useRef({ w: 1, h: 1 });
   const timer = useRef(0);
@@ -220,12 +218,12 @@ export function Presencia() {
     setAnuncio("Regresas a la pintura: la cámara retrocede hasta que la composición coincide con la lámina.");
     if (reducidoRef.current) {
       apiRef.current?.encuadre(reg);
-      setFase("regreso");
+      setFase("encuentro");
       return;
     }
     apiRef.current?.coreografia(clavesRegreso(reg, variante));
     setFase("volviendo");
-    if (!detenerRef.current) timer.current = window.setTimeout(() => { timer.current = 0; setFase("regreso"); }, TIEMPOS[variante].total);
+    if (!detenerRef.current) timer.current = window.setTimeout(() => { timer.current = 0; setFase("encuentro"); }, TIEMPOS[variante].total);
   }, [medir]);
 
   const omitir = useCallback(() => {
@@ -238,7 +236,7 @@ export function Presencia() {
       setFase("instalacion");
     } else {
       apiRef.current?.encuadre(regRef.current);
-      setFase("regreso");
+      setFase("encuentro");
     }
   }, []);
 
@@ -300,28 +298,6 @@ export function Presencia() {
     return () => window.clearTimeout(id);
   }, [revela, reducido]); // salir es estable (useCallback)
 
-  // Cierre automático: desde la vista final de la obra, 4 s de contemplación + 1.5 s de desvanecimiento, vuelve a la sala
-  useEffect(() => {
-    if (!enRegreso) {
-      if (cierreTimerRef.current) { window.clearTimeout(cierreTimerRef.current); cierreTimerRef.current = 0; }
-      setCierreAuto(false);
-      return;
-    }
-    cierreTimerRef.current = window.setTimeout(() => {
-      setCierreAuto(true);
-      cierreTimerRef.current = window.setTimeout(() => {
-        cierreTimerRef.current = 0;
-        setCierreAuto(false);
-        setFase("encuentro");
-      }, 1500);
-    }, 4000);
-    return () => {
-      if (cierreTimerRef.current) { window.clearTimeout(cierreTimerRef.current); cierreTimerRef.current = 0; }
-      setCierreAuto(false);
-    };
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [enRegreso]); // setFase y setCierreAuto son setters estables
-
   const noHayInst = !glOk;
   const textoEstado = fase === "instalacion" ? ANUNCIO[vista.estacion] + (vista.alineado ? " El centro está vacío." : "") : anuncio;
   const local = repro.estado === "integra" && repro.origen === "local-pendiente";
@@ -375,7 +351,6 @@ export function Presencia() {
       data-corte={corte ? "si" : "no"}
       data-reducido={reducido ? "si" : "no"}
       data-alineado={revela ? "si" : "no"}
-      data-cierre-auto={cierreAuto ? "si" : "no"}
       data-opciones={opciones ? "si" : "no"}
       data-est={vista.cerca ? vista.estacion : "x"}
       data-repro={repro.estado === "sin" ? "sin" : repro.origen}

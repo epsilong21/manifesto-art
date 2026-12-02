@@ -1158,17 +1158,6 @@
   animation: pr-brillo-surge 700ms ease calc(var(--pr-t-sust) * 1ms - 210ms) both;
 }
 
-/* Cierre automático: tras 4 s de contemplación final, la vista se desvanece y vuelve la sala.
-   data-cierre-auto="si" mantiene .pr-regreso visible durante la animación de salida. */
-@keyframes pr-sale {
-  0%   { opacity: 1; }
-  100% { opacity: 0; }
-}
-.pr[data-cierre-auto="si"] .pr-regreso {
-  visibility: visible;
-  animation: pr-sale 1.5s ease forwards;
-}
-
 /* A1 y A2: la lámina aparece opaca (duración 0: corte, nunca translúcida). El contenedor escénico sale con ella (A1: en el
    mismo instante, un solo fotograma) o antes, con un fundido breve (A2: queda un instante oscuro entre ambos). */
 .pr[data-fase="volviendo"]:not([data-alt="a"]) .pr-inst {
