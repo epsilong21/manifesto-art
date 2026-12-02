@@ -702,7 +702,17 @@
   }
 }
 
-/* â”€â”€ Puente narrativo â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* Epilogo al final del explorador */
+.co-explorador__fin {
+  position: relative;
+  z-index: 1;
+  text-align: center;
+  max-width: 34rem;
+  margin: 0 auto;
+  padding: clamp(2rem, 5svh, 4rem) 0 clamp(5rem, 12svh, 9rem);
+}
+
+/* ── Puente narrativo ─────────────────────── */
 
 .co-puente {
   position: relative;

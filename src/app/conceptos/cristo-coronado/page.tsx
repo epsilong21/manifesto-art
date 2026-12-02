@@ -6,16 +6,12 @@ import { Explorador } from "@/components/corona/Explorador";
 import { CoronaPresion } from "@/components/corona/CoronaPresion";
 import {
   COMPRENDER,
-  CORONA_IMG as I,
   CREDITOS,
   DOCUMENTADO,
-  FICHA,
   PUENTE,
 } from "@/content/corona";
 import { lora } from "@/lib/fonts/lora";
 import "./corona.css";
-
-const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
 export const metadata: Metadata = {
   title: "Cristo coronado de espinas, de Guido Reni — MANIFESTO",
@@ -34,71 +30,12 @@ export const metadata: Metadata = {
 };
 
 export default function CristoCoronadoPage() {
-  const srcSet = I.anchos
-    .map((w) => `${BASE}${I.base}-${w}.webp ${w}w`)
-    .join(", ");
-
   return (
     <div className={`mf-theme theme-corona ${lora.variable}`}>
       <ConceptHeader />
 
       <main>
-        {/* ── Acto I: El encuentro ───────────── */}
-        <section className="co-hero" aria-labelledby="co-title">
-          <div className="co-hero__pintura">
-            <img
-              src={`${BASE}${I.base}-1200.webp`}
-              srcSet={srcSet}
-              sizes="(min-width: 64rem) 42vw, 85vw"
-              width={I.width}
-              height={I.height}
-              alt={I.alt}
-              loading="eager"
-              fetchPriority="high"
-              decoding="async"
-            />
-          </div>
-          <div className="co-hero__copy">
-            <h1 id="co-title" className="co-titulo">
-              <span className="co-titulo__obra">{FICHA.titulo}</span>
-            </h1>
-            <dl className="co-ficha">
-              <div>
-                <dt className="sr-only">Autor</dt>
-                <dd className="co-ficha__autor">{FICHA.autor}</dd>
-              </div>
-              <div>
-                <dt className="sr-only">Fecha</dt>
-                <dd className="co-ficha__dato">{FICHA.fecha}</dd>
-              </div>
-              <div>
-                <dt className="sr-only">Técnica</dt>
-                <dd className="co-ficha__dato">{FICHA.tecnica}</dd>
-              </div>
-              <div>
-                <dt className="sr-only">Colección</dt>
-                <dd className="co-ficha__dato">{FICHA.coleccion}</dd>
-              </div>
-            </dl>
-          </div>
-        </section>
-
-        {/* ── Documentado ────────────────────── */}
-        <section className="co-documental" aria-labelledby="co-doc-t">
-          <header className="co-documental__cab">
-            <KindTag tipo="hecho" />
-            <h2 id="co-doc-t" className="co-documental__h">
-              Lo que se sabe
-            </h2>
-          </header>
-          <div className="co-documental__texto">
-            {DOCUMENTADO.map((p, i) => (
-              <p key={i}>{p}</p>
-            ))}
-          </div>
-        </section>
-
-        {/* ── Acto II: Aprender a mirar ──────── */}
+        {/* ── Descubrimiento: imagen, nombre, exploración y epilogo ── */}
         <Explorador />
 
         {/* ── Puente narrativo ────────────────── */}
@@ -126,6 +63,21 @@ export default function CristoCoronadoPage() {
               </div>
             ))}
           </dl>
+        </section>
+
+        {/* ── Documentado (al final) ─────────── */}
+        <section className="co-documental" aria-labelledby="co-doc-t">
+          <header className="co-documental__cab">
+            <KindTag tipo="hecho" />
+            <h2 id="co-doc-t" className="co-documental__h">
+              Lo que se sabe
+            </h2>
+          </header>
+          <div className="co-documental__texto">
+            {DOCUMENTADO.map((p, i) => (
+              <p key={i}>{p}</p>
+            ))}
+          </div>
         </section>
       </main>
 

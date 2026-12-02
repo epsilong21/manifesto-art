@@ -1,13 +1,18 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { CORONA_IMG, DESCUBRIMIENTOS } from "@/content/corona";
+<<<<<<< HEAD
+import { CORONA_IMG, DESCUBRIMIENTOS, EPILOGO, FICHA } from "@/content/corona";
 import {
   DURACIONES_MS,
   dibujarEfecto,
   limpiar,
   redimensionarCanvas,
 } from "./iluminacionLocal";
+
+const FRASES = EPILOGO.texto.split(/(?<=\.)\s+/);
+const REMATE = FRASES[FRASES.length - 1];
+const CUERPO = FRASES.slice(0, -1).join(" ");
 
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
@@ -199,10 +204,27 @@ export function Explorador() {
       onKeyDown={onKey}
     >
       <header className="co-explorador__intro" data-reveal>
-        <p className="co-kicker" aria-hidden="true">Acto II</p>
-        <h2 id="co-explorador-t" className="co-explorador__h">
-          La mirada revela
-        </h2>
+        <h1 id="co-explorador-t" className="co-titulo">
+          <span className="co-titulo__obra">{FICHA.titulo}</span>
+        </h1>
+        <dl className="co-ficha">
+          <div>
+            <dt className="sr-only">Autor</dt>
+            <dd className="co-ficha__autor">{FICHA.autor}</dd>
+          </div>
+          <div>
+            <dt className="sr-only">Fecha</dt>
+            <dd className="co-ficha__dato">{FICHA.fecha}</dd>
+          </div>
+          <div>
+            <dt className="sr-only">Técnica</dt>
+            <dd className="co-ficha__dato">{FICHA.tecnica}</dd>
+          </div>
+          <div>
+            <dt className="sr-only">Colección</dt>
+            <dd className="co-ficha__dato">{FICHA.coleccion}</dd>
+          </div>
+        </dl>
         <p className="co-explorador__sub">
           Tres decisiones que Reni escondió a simple vista.
           <br />
@@ -375,6 +397,12 @@ export function Explorador() {
             ) : null}
           </div>
         </div>
+      </div>
+
+      <div className="co-explorador__fin" data-reveal>
+        <h2 className="co-cierre__h">{EPILOGO.titulo}</h2>
+        <p className="co-cierre__texto">{CUERPO}</p>
+        <p className="co-cierre__remate">{REMATE}</p>
       </div>
 
       <p className="sr-only">{CORONA_IMG.alt}</p>

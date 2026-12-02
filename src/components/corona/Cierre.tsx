@@ -1,13 +1,9 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { CORONA_IMG, EPILOGO } from "@/content/corona";
+import { CORONA_IMG } from "@/content/corona";
 
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
-
-const FRASES = EPILOGO.texto.split(/(?<=\.)\s+/);
-const REMATE = FRASES[FRASES.length - 1];
-const CUERPO = FRASES.slice(0, -1).join(" ");
 
 export function Cierre() {
   const secRef = useRef<HTMLElement>(null);
@@ -40,7 +36,7 @@ export function Cierre() {
     <section
       ref={secRef}
       className="co-cierre"
-      aria-labelledby="co-cierre-t"
+      aria-label="Lo que permanece"
     >
       <div className="co-cierre__monumento" data-reveal>
         <img
@@ -53,16 +49,6 @@ export function Cierre() {
           loading="lazy"
           decoding="async"
         />
-      </div>
-      <div className="co-cierre__epilogo" data-reveal>
-        <p className="co-kicker" aria-hidden="true">
-          Acto IV
-        </p>
-        <h2 id="co-cierre-t" className="co-cierre__h">
-          {EPILOGO.titulo}
-        </h2>
-        <p className="co-cierre__texto">{CUERPO}</p>
-        <p className="co-cierre__remate">{REMATE}</p>
       </div>
     </section>
   );
