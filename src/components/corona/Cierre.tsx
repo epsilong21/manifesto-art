@@ -27,7 +27,9 @@ export function CierreHero() {
     <section className="co-portada" aria-labelledby="co-portada-t">
       <div className="co-portada__izq">
         <h1 id="co-portada-t" className="co-titulo">
-          <span className="co-titulo__obra">{FICHA.titulo}</span>
+          <span className="co-titulo__obra">
+            Cristo coronado<br />de espinas
+          </span>
         </h1>
         <dl className="co-ficha co-ficha--pila">
           <div>

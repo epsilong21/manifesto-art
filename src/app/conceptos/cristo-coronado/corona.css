@@ -125,6 +125,15 @@
   line-height: 1.5;
 }
 
+/* En la portada el gradiente puede volverse claro — sombra garantiza legibilidad */
+.co-portada .co-titulo__obra,
+.co-portada .co-ficha__autor,
+.co-portada .co-ficha__dato {
+  text-shadow:
+    0 1px 6px rgba(0, 0, 0, 0.9),
+    0 2px 18px rgba(0, 0, 0, 0.7);
+}
+
 /* â”€â”€ Documentado â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 
 .co-documental {
