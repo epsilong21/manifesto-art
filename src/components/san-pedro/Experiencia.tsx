@@ -220,10 +220,13 @@ export function Experiencia() {
       window.addEventListener("pointermove", onPointer, { passive: true });
     document.addEventListener("visibilitychange", onVis);
 
+    // una vez que el usuario llega al epílogo la pintura no vuelve a aparecer
+    let finalizado = false;
+
     const io = new IntersectionObserver(
       ([e]) => {
         visible = e.isIntersecting;
-        // con el pie cubriendo la pantalla, el canvas ni se compone ni se pinta
+        if (finalizado) return;
         cv.style.visibility = visible ? "" : "hidden";
         if (visible) arrancar();
         else parar();
@@ -241,6 +244,11 @@ export function Experiencia() {
         for (const e of es) fuera.set(e.target, e.isIntersecting || e.boundingClientRect.top < 0);
         const oculto = Array.from(fuera.values()).some(Boolean);
         if (zonaRef.current) zonaRef.current.dataset.oculto = oculto ? "1" : "";
+        if (oculto && !finalizado) {
+          finalizado = true;
+          parar();
+          cv.style.visibility = "hidden";
+        }
       },
       { rootMargin: "0px 0px -96px 0px", threshold: 0 },
     );
