@@ -1118,8 +1118,7 @@
 }
 
 /* Estado del regreso: todo visible */
-.pr[data-fase="regreso"] .pr-regreso,
-.pr[data-fase="volviendo"] .pr-regreso {
+.pr[data-fase="regreso"] .pr-regreso {
   visibility: visible;
 }
 
