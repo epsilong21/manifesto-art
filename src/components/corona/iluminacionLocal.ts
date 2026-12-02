@@ -13,33 +13,12 @@
 type Elipse = { cx: number; cy: number; rx: number; ry: number };
 
 const CABEZA: Elipse = { cx: 41, cy: 42, rx: 14, ry: 18 };
-const HALO: Elipse = { cx: 42, cy: 34, rx: 25, ry: 22 };
-const CORONA: Elipse = { cx: 42, cy: 24, rx: 16, ry: 9 };
-
-type Punto = [number, number];
-const CANA: Punto[] = [
-  [72, 42], [80, 44], [84, 54], [88, 66], [86, 78],
-  [82, 86], [76, 86], [72, 78], [68, 66], [66, 54],
-];
-const MANTO: Punto[] = [
-  [14, 52], [28, 48], [40, 54], [42, 64], [38, 76],
-  [30, 84], [18, 82], [10, 72], [10, 60],
-];
+const HALO: Elipse   = { cx: 42, cy: 34, rx: 25, ry: 22 };
+const CORONA: Elipse = { cx: 42, cy: 24, rx: 16, ry:  9 };
 
 /* ── Helpers ──────────────────────────────────────────────── */
 
 function pct(v: number, dim: number): number { return v * dim * 0.01; }
-
-function elipse(ctx: CanvasRenderingContext2D, e: Elipse, w: number, h: number, ccw = false) {
-  ctx.ellipse(pct(e.cx, w), pct(e.cy, h), pct(e.rx, w), pct(e.ry, h), 0, 0, Math.PI * 2, ccw);
-}
-
-function poligono(ctx: CanvasRenderingContext2D, pts: Punto[], w: number, h: number) {
-  if (!pts.length) return;
-  ctx.moveTo(pct(pts[0][0], w), pct(pts[0][1], h));
-  for (let i = 1; i < pts.length; i++) ctx.lineTo(pct(pts[i][0], w), pct(pts[i][1], h));
-  ctx.closePath();
-}
 
 function ease(t: number): number {
   return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
@@ -53,323 +32,283 @@ function phase(t: number, s: number, e: number): number {
 
 function lerp(a: number, b: number, t: number): number { return a + (b - a) * t; }
 
-/* ── D01 — La luz que modela ─────────────────────────────── */
+/** Canvas auxiliar 2D limpio — mismo tamaño que el principal. */
+function aux(w: number, h: number): CanvasRenderingContext2D {
+  const cv = document.createElement("canvas");
+  cv.width = w; cv.height = h;
+  return cv.getContext("2d")!;
+}
 
-function dibujarD01(ctx: CanvasRenderingContext2D, w: number, h: number, p: number) {
-  const amb = phase(p, 0, 0.15);
-  const halo = phase(p, 0.12, 0.5);
-  const exp = phase(p, 0.35, 0.8);
-  const settle = phase(p, 0.6, 1.0);
-
-  /* Viñeta ambiental suave */
-  if (amb > 0) {
-    ctx.save();
-    ctx.globalAlpha = amb * 0.12;
-    const vig = ctx.createRadialGradient(
-      pct(42, w), pct(40, h), pct(18, w),
-      pct(42, w), pct(40, h), pct(60, w),
-    );
-    vig.addColorStop(0, "transparent");
-    vig.addColorStop(1, "rgba(0,0,0,1)");
-    ctx.fillStyle = vig;
-    ctx.fillRect(0, 0, w, h);
-    ctx.restore();
+/**
+ * Aplica una máscara de difuminado radial mediante destination-in.
+ * cx/cy/r en píxeles; stops: array de [0–1, alpha 0–1].
+ */
+function maskRadial(
+  octx: CanvasRenderingContext2D,
+  cx: number, cy: number,
+  rInner: number, rOuter: number,
+  stops: [number, number][],
+  w: number, h: number,
+) {
+  const prev = octx.globalCompositeOperation;
+  octx.globalCompositeOperation = "destination-in";
+  const m = octx.createRadialGradient(cx, cy, rInner, cx, cy, rOuter);
+  for (const [pos, a] of stops) {
+    m.addColorStop(pos, `rgba(0,0,0,${a})`);
   }
+  octx.fillStyle = m;
+  octx.fillRect(0, 0, w, h);
+  octx.globalCompositeOperation = prev;
+}
 
-  /* Halo interior: luz detrás de la cabeza */
+/* ── D01 — La luz que modela ─────────────────────────────── */
+/*
+ * Halo detrás de la cabeza: degradado «donut» — transparente en el
+ * interior del rostro, opaco en el anillo del halo, transparente fuera.
+ * Sin ctx.clip(), sin bordes duros.
+ */
+function dibujarD01(ctx: CanvasRenderingContext2D, w: number, h: number, p: number) {
+  const halo = phase(p, 0.0, 0.65);
+  const exp  = phase(p, 0.4, 1.0);
+
   if (halo > 0) {
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(0, 0, w, h);
-    elipse(ctx, { ...CABEZA, rx: CABEZA.rx + 1, ry: CABEZA.ry + 1 }, w, h, true);
-    ctx.clip("evenodd");
+    const cx = pct(HALO.cx, w), cy = pct(HALO.cy, h);
+    const rInner = pct(CABEZA.rx * 0.75, w);           // núcleo del rostro → transparente
+    const rOuter = pct(HALO.rx, w) * lerp(0.5, 1.3, halo);
 
-    const rExt = pct(HALO.rx, w) * lerp(0.25, 1.0, halo);
-    ctx.globalAlpha = halo * 0.45;
-    const g = ctx.createRadialGradient(
-      pct(HALO.cx, w), pct(HALO.cy, h), 0,
-      pct(HALO.cx, w), pct(HALO.cy, h), rExt,
-    );
-    g.addColorStop(0, "rgba(235,180,55,0.7)");
-    g.addColorStop(0.35, "rgba(210,145,35,0.35)");
-    g.addColorStop(0.7, "rgba(180,110,20,0.12)");
-    g.addColorStop(1, "transparent");
+    ctx.save();
+    ctx.globalCompositeOperation = "screen";
+    ctx.globalAlpha = halo * 0.22;
+    const g = ctx.createRadialGradient(cx, cy, rInner, cx, cy, rOuter);
+    g.addColorStop(0,    "transparent");
+    g.addColorStop(0.12, "rgba(210,165,95,0.55)");
+    g.addColorStop(0.35, "rgba(195,145,70,0.40)");
+    g.addColorStop(0.65, "rgba(170,120,45,0.14)");
+    g.addColorStop(0.88, "rgba(145,100,30,0.04)");
+    g.addColorStop(1,    "transparent");
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, w, h);
     ctx.restore();
   }
 
-  /* Expansión ambiental */
   if (exp > 0) {
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(0, 0, w, h);
-    elipse(ctx, CABEZA, w, h, true);
-    ctx.clip("evenodd");
+    const cx = pct(HALO.cx, w), cy = pct(HALO.cy, h);
+    const rInner = pct(CABEZA.rx * 0.85, w);
+    const rOuter = pct(HALO.rx, w) * lerp(1.3, 2.6, exp);
 
-    const rOuter = pct(HALO.rx, w) * lerp(1.0, 2.0, exp);
-    ctx.globalAlpha = exp * 0.22;
-    const g2 = ctx.createRadialGradient(
-      pct(HALO.cx, w), pct(HALO.cy, h), pct(HALO.rx, w) * 0.5,
-      pct(HALO.cx, w), pct(HALO.cy, h), rOuter,
-    );
-    g2.addColorStop(0, "rgba(195,135,30,0.4)");
-    g2.addColorStop(0.5, "rgba(170,105,20,0.14)");
-    g2.addColorStop(1, "transparent");
-    ctx.fillStyle = g2;
-    ctx.fillRect(0, 0, w, h);
-    ctx.restore();
-  }
-
-  /* Haces suaves volumétricos: dos líneas de luz hacia arriba-izquierda y arriba-derecha */
-  if (exp > 0.3) {
-    const beamP = phase(p, 0.5, 0.85);
-    if (beamP > 0) {
-      ctx.save();
-      ctx.beginPath();
-      ctx.rect(0, 0, w, h);
-      elipse(ctx, { ...CABEZA, rx: CABEZA.rx - 1, ry: CABEZA.ry - 1 }, w, h, true);
-      ctx.clip("evenodd");
-
-      ctx.globalAlpha = beamP * 0.08;
-      ctx.globalCompositeOperation = "screen";
-
-      /* Haz izquierdo */
-      const hx = pct(38, w), hy = pct(30, h);
-      const g3 = ctx.createRadialGradient(hx, hy, 0, hx, hy, pct(32, w));
-      g3.addColorStop(0, "rgba(255,210,100,1)");
-      g3.addColorStop(0.3, "rgba(220,160,40,0.3)");
-      g3.addColorStop(1, "transparent");
-      ctx.fillStyle = g3;
-      ctx.fillRect(0, 0, w, h);
-
-      /* Haz derecho */
-      const hx2 = pct(48, w), hy2 = pct(28, h);
-      const g4 = ctx.createRadialGradient(hx2, hy2, 0, hx2, hy2, pct(28, w));
-      g4.addColorStop(0, "rgba(245,195,80,0.8)");
-      g4.addColorStop(0.4, "rgba(200,140,30,0.2)");
-      g4.addColorStop(1, "transparent");
-      ctx.fillStyle = g4;
-      ctx.fillRect(0, 0, w, h);
-
-      ctx.restore();
-    }
-  }
-
-  /* Iluminación suave del rostro (screen, muy sutil) */
-  if (settle > 0) {
     ctx.save();
     ctx.globalCompositeOperation = "screen";
-    ctx.globalAlpha = settle * 0.05;
-    const gf = ctx.createRadialGradient(
-      pct(41, w), pct(44, h), 0,
-      pct(41, w), pct(44, h), pct(14, w),
-    );
-    gf.addColorStop(0, "rgba(255,225,150,1)");
-    gf.addColorStop(1, "transparent");
-    ctx.fillStyle = gf;
+    ctx.globalAlpha = exp * 0.07;
+    const g2 = ctx.createRadialGradient(cx, cy, rInner, cx, cy, rOuter);
+    g2.addColorStop(0,    "transparent");
+    g2.addColorStop(0.08, "rgba(185,135,65,0.28)");
+    g2.addColorStop(0.4,  "rgba(160,110,40,0.10)");
+    g2.addColorStop(0.75, "rgba(135,90,25,0.03)");
+    g2.addColorStop(1,    "transparent");
+    ctx.fillStyle = g2;
     ctx.fillRect(0, 0, w, h);
     ctx.restore();
   }
 }
 
 /* ── D02 — La corona sin sangre ──────────────────────────── */
-
+/*
+ * Reflejo de luz rasante sobre las ramas y espinas.
+ * Canvas auxiliar + destination-in para máscara difuminada —
+ * sin elipse dura, sin circunferencia visible.
+ */
 function dibujarD02(ctx: CanvasRenderingContext2D, w: number, h: number, p: number) {
-  const prep = phase(p, 0, 0.2);
-  const sweep = phase(p, 0.15, 0.7);
-  const settle = phase(p, 0.6, 1.0);
+  const sweep  = phase(p, 0.0, 0.70);
+  const settle = phase(p, 0.5, 1.0);
 
-  /* Oscurecimiento sutil fuera de la corona */
-  if (prep > 0) {
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(0, 0, w, h);
-    elipse(ctx, { ...CORONA, rx: CORONA.rx + 8, ry: CORONA.ry + 10 }, w, h, true);
-    ctx.clip("evenodd");
-    ctx.globalAlpha = prep * 0.18;
-    ctx.fillStyle = "rgba(0,0,0,1)";
-    ctx.fillRect(0, 0, w, h);
-    ctx.restore();
-  }
+  const cx = pct(CORONA.cx, w), cy = pct(CORONA.cy, h);
+  const maskR = pct(CORONA.rx + 14, w);       // radio de la máscara — más allá de la corona
 
-  /* Barrido de luz rasante sobre la corona: de izquierda a derecha */
   if (sweep > 0) {
+    const octx = aux(w, h);
+    const sweepX = lerp(pct(CORONA.cx - CORONA.rx - 3, w), pct(CORONA.cx + CORONA.rx + 3, w), sweep);
+    const beamW = pct(10, w);
+    const gs = octx.createLinearGradient(sweepX - beamW, 0, sweepX + beamW, 0);
+    gs.addColorStop(0,    "transparent");
+    gs.addColorStop(0.3,  "rgba(200,155,75,0.55)");
+    gs.addColorStop(0.5,  "rgba(210,165,85,0.70)");
+    gs.addColorStop(0.7,  "rgba(200,155,75,0.55)");
+    gs.addColorStop(1,    "transparent");
+    octx.fillStyle = gs;
+    octx.fillRect(0, 0, w, h);
+
+    maskRadial(octx, cx, cy, 0, maskR, [
+      [0.0, 1], [0.45, 1], [0.65, 0.75], [0.82, 0.25], [1.0, 0],
+    ], w, h);
+
     ctx.save();
-    ctx.beginPath();
-    elipse(ctx, { ...CORONA, rx: CORONA.rx + 4, ry: CORONA.ry + 5 }, w, h);
-    ctx.clip();
-
-    const sweepX = lerp(pct(CORONA.cx - CORONA.rx - 5, w), pct(CORONA.cx + CORONA.rx + 5, w), sweep);
-    const beamW = pct(16, w);
-
-    ctx.globalAlpha = 0.35 * Math.sin(sweep * Math.PI);
-    const gs = ctx.createLinearGradient(sweepX - beamW, 0, sweepX + beamW, 0);
-    gs.addColorStop(0, "transparent");
-    gs.addColorStop(0.3, "rgba(230,185,70,0.5)");
-    gs.addColorStop(0.5, "rgba(245,200,90,0.6)");
-    gs.addColorStop(0.7, "rgba(230,185,70,0.5)");
-    gs.addColorStop(1, "transparent");
-    ctx.fillStyle = gs;
-    ctx.fillRect(0, 0, w, h);
+    ctx.globalCompositeOperation = "screen";
+    ctx.globalAlpha = 0.20 * Math.sin(sweep * Math.PI);
+    ctx.drawImage(octx.canvas, 0, 0);
     ctx.restore();
   }
 
-  /* Estado final: luz direccional asentada sobre la corona */
   if (settle > 0) {
-    ctx.save();
-    ctx.beginPath();
-    elipse(ctx, { ...CORONA, rx: CORONA.rx + 3, ry: CORONA.ry + 4 }, w, h);
-    ctx.clip();
-
-    ctx.globalAlpha = settle * 0.28;
-    const gDir = ctx.createLinearGradient(
-      pct(CORONA.cx - CORONA.rx, w), pct(CORONA.cy - CORONA.ry, h),
-      pct(CORONA.cx + CORONA.rx * 0.6, w), pct(CORONA.cy + CORONA.ry, h),
+    const octx = aux(w, h);
+    const gDir = octx.createLinearGradient(
+      pct(CORONA.cx - CORONA.rx, w), pct(CORONA.cy - CORONA.ry - 2, h),
+      pct(CORONA.cx + CORONA.rx * 0.5, w), pct(CORONA.cy + CORONA.ry + 2, h),
     );
-    gDir.addColorStop(0, "rgba(240,195,75,0.5)");
-    gDir.addColorStop(0.5, "rgba(220,170,55,0.25)");
-    gDir.addColorStop(1, "transparent");
-    ctx.fillStyle = gDir;
-    ctx.fillRect(0, 0, w, h);
-    ctx.restore();
+    gDir.addColorStop(0,    "transparent");
+    gDir.addColorStop(0.18, "rgba(205,160,80,0.60)");
+    gDir.addColorStop(0.52, "rgba(185,140,60,0.35)");
+    gDir.addColorStop(0.82, "rgba(160,115,40,0.12)");
+    gDir.addColorStop(1,    "transparent");
+    octx.fillStyle = gDir;
+    octx.fillRect(0, 0, w, h);
 
-    /* Contraluz suave debajo de la corona para separar de la frente */
+    maskRadial(octx, cx, cy, 0, maskR, [
+      [0.0, 1], [0.45, 1], [0.65, 0.75], [0.82, 0.25], [1.0, 0],
+    ], w, h);
+
     ctx.save();
-    ctx.globalAlpha = settle * 0.1;
-    const gSub = ctx.createRadialGradient(
-      pct(42, w), pct(CORONA.cy + CORONA.ry + 2, h), 0,
-      pct(42, w), pct(CORONA.cy + CORONA.ry + 2, h), pct(12, w),
-    );
-    gSub.addColorStop(0, "rgba(200,145,40,0.4)");
-    gSub.addColorStop(1, "transparent");
-    ctx.fillStyle = gSub;
-    ctx.fillRect(0, 0, w, h);
+    ctx.globalCompositeOperation = "screen";
+    ctx.globalAlpha = settle * 0.16;
+    ctx.drawImage(octx.canvas, 0, 0);
     ctx.restore();
   }
 }
 
 /* ── D03a — La caña ──────────────────────────────────────── */
-
+/*
+ * Luz que revela la caña: máscara elíptica estrecha (ancho~6 %, alto~24 %)
+ * aplicada mediante destination-in — sin polígono duro.
+ * Centro aproximado de la caña: (79 %, 63 %).
+ */
 function dibujarD03a(ctx: CanvasRenderingContext2D, w: number, h: number, p: number) {
-  const prep = phase(p, 0, 0.2);
-  const sweep = phase(p, 0.15, 0.65);
+  const sweep  = phase(p, 0.0, 0.65);
   const settle = phase(p, 0.5, 1.0);
 
-  /* Oscurecimiento fuera de la zona de la caña */
-  if (prep > 0) {
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(0, 0, w, h);
-    poligono(ctx, CANA, w, h);
-    ctx.clip("evenodd");
-    ctx.globalAlpha = prep * 0.16;
-    ctx.fillStyle = "rgba(0,0,0,1)";
-    ctx.fillRect(0, 0, w, h);
-    ctx.restore();
-  }
+  /* Centro y radios de la máscara de la caña */
+  const cxCana = pct(79, w), cyCana = pct(63, h);
+  const rxMask = pct(7, w);     // estrecha en X
+  const ryMask = pct(24, h);    // alta en Y
 
-  /* Recorrido vertical de luz descendente */
-  if (sweep > 0) {
-    ctx.save();
-    ctx.beginPath();
-    poligono(ctx, CANA, w, h);
-    ctx.clip();
+  /** Aplica máscara elíptica difuminada mediante escala + radial. */
+  function maskEliptica(octx: CanvasRenderingContext2D) {
+    const rMax = Math.max(rxMask, ryMask) + pct(5, w);
+    octx.save();
+    // Deformar el contexto para convertir un círculo en elipse
+    octx.translate(cxCana, cyCana);
+    octx.scale(rxMask / ryMask, 1);
+    octx.translate(-cxCana * (rxMask / ryMask), -cyCana);
 
-    const sweepY = lerp(pct(40, h), pct(88, h), sweep);
-    const beamH = pct(20, h);
-
-    ctx.globalAlpha = 0.3 * Math.sin(sweep * Math.PI);
-    const gs = ctx.createLinearGradient(0, sweepY - beamH, 0, sweepY + beamH);
-    gs.addColorStop(0, "transparent");
-    gs.addColorStop(0.3, "rgba(220,170,55,0.4)");
-    gs.addColorStop(0.5, "rgba(235,185,70,0.5)");
-    gs.addColorStop(0.7, "rgba(220,170,55,0.4)");
-    gs.addColorStop(1, "transparent");
-    ctx.fillStyle = gs;
-    ctx.fillRect(0, 0, w, h);
-    ctx.restore();
-  }
-
-  /* Foco asentado sobre caña y manos */
-  if (settle > 0) {
-    ctx.save();
-    ctx.beginPath();
-    poligono(ctx, CANA, w, h);
-    ctx.clip();
-
-    ctx.globalAlpha = settle * 0.25;
-    const gf = ctx.createRadialGradient(
-      pct(76, w), pct(62, h), 0,
-      pct(76, w), pct(62, h), pct(18, w),
+    octx.globalCompositeOperation = "destination-in";
+    const m = octx.createRadialGradient(
+      cxCana * (rxMask / ryMask), cyCana, 0,
+      cxCana * (rxMask / ryMask), cyCana, rMax,
     );
-    gf.addColorStop(0, "rgba(225,175,60,0.5)");
-    gf.addColorStop(0.6, "rgba(195,140,35,0.2)");
-    gf.addColorStop(1, "transparent");
-    ctx.fillStyle = gf;
-    ctx.fillRect(0, 0, w, h);
+    m.addColorStop(0,    "rgba(0,0,0,1)");
+    m.addColorStop(0.42, "rgba(0,0,0,1)");
+    m.addColorStop(0.65, "rgba(0,0,0,0.70)");
+    m.addColorStop(0.84, "rgba(0,0,0,0.20)");
+    m.addColorStop(1,    "rgba(0,0,0,0)");
+    octx.fillStyle = m;
+    octx.fillRect(0, 0, w * (ryMask / rxMask) + pct(100, w), h + pct(100, h));
+    octx.restore();
+  }
+
+  if (sweep > 0) {
+    const octx = aux(w, h);
+    const sweepY = lerp(pct(38, h), pct(90, h), sweep);
+    const beamH  = pct(16, h);
+    const gs = octx.createLinearGradient(0, sweepY - beamH, 0, sweepY + beamH);
+    gs.addColorStop(0,    "transparent");
+    gs.addColorStop(0.35, "rgba(195,150,70,0.45)");
+    gs.addColorStop(0.5,  "rgba(205,160,80,0.60)");
+    gs.addColorStop(0.65, "rgba(195,150,70,0.45)");
+    gs.addColorStop(1,    "transparent");
+    octx.fillStyle = gs;
+    octx.fillRect(0, 0, w, h);
+
+    maskEliptica(octx);
+
+    ctx.save();
+    ctx.globalCompositeOperation = "screen";
+    ctx.globalAlpha = 0.18 * Math.sin(sweep * Math.PI);
+    ctx.drawImage(octx.canvas, 0, 0);
+    ctx.restore();
+  }
+
+  if (settle > 0) {
+    const octx = aux(w, h);
+    const gf = octx.createRadialGradient(cxCana, cyCana, pct(1, w), cxCana, cyCana, pct(14, w));
+    gf.addColorStop(0,    "rgba(200,155,75,0.70)");
+    gf.addColorStop(0.4,  "rgba(175,130,50,0.30)");
+    gf.addColorStop(0.72, "rgba(150,110,35,0.10)");
+    gf.addColorStop(1,    "transparent");
+    octx.fillStyle = gf;
+    octx.fillRect(0, 0, w, h);
+
+    maskEliptica(octx);
+
+    ctx.save();
+    ctx.globalCompositeOperation = "screen";
+    ctx.globalAlpha = settle * 0.14;
+    ctx.drawImage(octx.canvas, 0, 0);
     ctx.restore();
   }
 }
 
 /* ── D03b — El manto ─────────────────────────────────────── */
-
+/*
+ * Luz que sigue los pliegues del manto carmesí.
+ * Máscara radial suave — sin polígono duro ni líneas diagonales visibles.
+ * Centro del foco sobre el tejido inferior (≈ 26 %, 74 %).
+ */
 function dibujarD03b(ctx: CanvasRenderingContext2D, w: number, h: number, p: number) {
-  const prep = phase(p, 0, 0.2);
-  const reveal = phase(p, 0.1, 0.6);
+  const reveal = phase(p, 0.0, 0.65);
   const settle = phase(p, 0.5, 1.0);
 
-  /* Oscurecimiento fuera de la zona del manto */
-  if (prep > 0) {
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(0, 0, w, h);
-    poligono(ctx, MANTO, w, h);
-    ctx.clip("evenodd");
-    ctx.globalAlpha = prep * 0.16;
-    ctx.fillStyle = "rgba(0,0,0,1)";
-    ctx.fillRect(0, 0, w, h);
-    ctx.restore();
-  }
+  const cxM = pct(26, w), cyM = pct(74, h);
+  const maskR = pct(26, w);
 
-  /* Revelación del tejido: luz que sigue los pliegues (diagonal) */
   if (reveal > 0) {
-    ctx.save();
-    ctx.beginPath();
-    poligono(ctx, MANTO, w, h);
-    ctx.clip();
+    const octx = aux(w, h);
+    /* Luz radial cálida emergiendo del centro del manto */
+    const gRev = octx.createRadialGradient(cxM, cyM, pct(2, w), cxM, cyM, maskR);
+    gRev.addColorStop(0,    "rgba(190,138,65,0.80)");
+    gRev.addColorStop(0.35, "rgba(175,118,48,0.45)");
+    gRev.addColorStop(0.65, "rgba(155, 98,32,0.18)");
+    gRev.addColorStop(0.85, "rgba(130, 80,20,0.05)");
+    gRev.addColorStop(1,    "transparent");
+    octx.fillStyle = gRev;
+    octx.fillRect(0, 0, w, h);
 
-    ctx.globalAlpha = reveal * 0.3;
-    const gRev = ctx.createLinearGradient(
-      pct(10, w), pct(50, h),
-      pct(42, w), pct(84, h),
-    );
-    const revP = reveal;
-    gRev.addColorStop(Math.max(0, revP - 0.4), "transparent");
-    gRev.addColorStop(revP, "rgba(200,145,65,0.5)");
-    gRev.addColorStop(Math.min(1, revP + 0.15), "transparent");
-    ctx.fillStyle = gRev;
-    ctx.fillRect(0, 0, w, h);
+    maskRadial(octx, cxM, cyM, 0, maskR, [
+      [0.0, 1], [0.5, 1], [0.72, 0.65], [0.88, 0.18], [1.0, 0],
+    ], w, h);
+
+    ctx.save();
+    ctx.globalCompositeOperation = "screen";
+    ctx.globalAlpha = reveal * 0.17;
+    ctx.drawImage(octx.canvas, 0, 0);
     ctx.restore();
   }
 
-  /* Foco asentado: iluminación localizada del tejido */
   if (settle > 0) {
-    ctx.save();
-    ctx.beginPath();
-    poligono(ctx, MANTO, w, h);
-    ctx.clip();
+    const octx = aux(w, h);
+    const gf = octx.createRadialGradient(cxM, cyM, pct(2, w), cxM, cyM, maskR);
+    gf.addColorStop(0,    "rgba(185,130,60,0.65)");
+    gf.addColorStop(0.38, "rgba(165,110,40,0.28)");
+    gf.addColorStop(0.68, "rgba(140, 90,25,0.09)");
+    gf.addColorStop(1,    "transparent");
+    octx.fillStyle = gf;
+    octx.fillRect(0, 0, w, h);
 
-    ctx.globalAlpha = settle * 0.25;
-    const gf = ctx.createRadialGradient(
-      pct(28, w), pct(68, h), 0,
-      pct(28, w), pct(68, h), pct(20, w),
-    );
-    gf.addColorStop(0, "rgba(195,140,55,0.45)");
-    gf.addColorStop(0.5, "rgba(170,115,35,0.18)");
-    gf.addColorStop(1, "transparent");
-    ctx.fillStyle = gf;
-    ctx.fillRect(0, 0, w, h);
+    maskRadial(octx, cxM, cyM, 0, maskR, [
+      [0.0, 1], [0.5, 1], [0.72, 0.65], [0.88, 0.18], [1.0, 0],
+    ], w, h);
+
+    ctx.save();
+    ctx.globalCompositeOperation = "screen";
+    ctx.globalAlpha = settle * 0.14;
+    ctx.drawImage(octx.canvas, 0, 0);
     ctx.restore();
   }
 }
@@ -384,10 +323,10 @@ const FUNCIONES: Record<string, (ctx: CanvasRenderingContext2D, w: number, h: nu
 };
 
 export const DURACIONES_MS: Record<string, number> = {
-  d01: 2000,
-  d02: 1600,
-  d03a: 1400,
-  d03b: 1400,
+  d01: 2200,
+  d02: 1800,
+  d03a: 1600,
+  d03b: 1600,
 };
 
 export function dibujarEfecto(

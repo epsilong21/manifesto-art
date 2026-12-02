@@ -1,7 +1,7 @@
-/* ─── Cristo coronado de espinas — Guido Reni ───
-   Paleta: marfil cálido, tinta profunda, ámbar.
-   Identidad: museo contemporáneo, editorial, respiro.
-   ───────────────────────────────────────────── */
+/* â”€â”€â”€ Cristo coronado de espinas â€” Guido Reni â”€â”€â”€
+   Paleta: marfil cÃ¡lido, tinta profunda, Ã¡mbar.
+   Identidad: museo contemporÃ¡neo, editorial, respiro.
+   â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 
 .theme-corona {
   --c-fondo: #f3ede4;
@@ -16,7 +16,7 @@
   color: var(--c-ink);
 }
 
-/* ── Tipografía base ──────────────────────── */
+/* â”€â”€ TipografÃ­a base â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 
 .theme-corona h1,
 .theme-corona h2,
@@ -26,7 +26,7 @@
   line-height: 1.15;
 }
 
-/* ── Kicker (acto) ────────────────────────── */
+/* â”€â”€ Kicker (acto) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 
 .co-kicker {
   font-family: var(--f-display);
@@ -42,7 +42,7 @@
   color: #c4934a;
 }
 
-/* ── Acto I: Hero ─────────────────────────── */
+/* â”€â”€ Acto I: Hero â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 
 .co-hero {
   display: flex;
@@ -125,7 +125,7 @@
   line-height: 1.5;
 }
 
-/* ── Documentado ──────────────────────────── */
+/* â”€â”€ Documentado â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 
 .co-documental {
   max-width: 64rem;
@@ -162,7 +162,7 @@
   }
 }
 
-/* ── Acto II: Explorador ──────────────────── */
+/* â”€â”€ Acto II: Explorador â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 
 .co-explorador {
   --c-fondo: #0e0c09;
@@ -258,9 +258,9 @@
   background: #090806;
 }
 
-/* Iluminación localizada: las capas de efecto se manejan vía Canvas 2D
+/* IluminaciÃ³n localizada: las capas de efecto se manejan vÃ­a Canvas 2D
    (iluminacionLocal.ts). Los drop-shadow se eliminaron en V4.1 porque
-   producían un resplandor rectangular, no anclado a la pintura. */
+   producÃ­an un resplandor rectangular, no anclado a la pintura. */
 
 /* Marcadores sobre el conjunto */
 .co-explorador__marca {
@@ -314,18 +314,18 @@
   transition: transform 1.5s cubic-bezier(0.35, 0, 0.1, 1);
 }
 
-/* Canvas de iluminación localizada: se superpone a la pintura y recibe
-   el mismo transform CSS para que las máscaras se mantengan alineadas. */
+/* Canvas de iluminaciÃ³n localizada: se superpone a la pintura y recibe
+   el mismo transform CSS para que las mÃ¡scaras se mantengan alineadas. */
 .co-explorador__luz {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   pointer-events: none;
-  /* Mismo transform que la pintura — se aplica vía style inline */
+  /* Mismo transform que la pintura â€” se aplica vÃ­a style inline */
 }
 
-/* Botón de retorno dentro del visor */
+/* BotÃ³n de retorno dentro del visor */
 .co-explorador__retorno {
   position: absolute;
   bottom: 0.75rem;
@@ -494,7 +494,7 @@
   margin: 0.4rem 0 0;
 }
 
-/* Sub-navegación D03 */
+/* Sub-navegaciÃ³n D03 */
 .co-explorador__sub-nav {
   display: flex;
   gap: 0.75rem;
@@ -702,7 +702,7 @@
   }
 }
 
-/* ── Puente narrativo ─────────────────────── */
+/* â”€â”€ Puente narrativo â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 
 .co-puente {
   position: relative;
@@ -730,9 +730,9 @@
   margin: 0;
 }
 
-/* ── Acto III: Corona — escenario escultórico ── */
+/* â”€â”€ Acto III: Corona â€” escenario escultÃ³rico â”€â”€ */
 
-/* ── Acto III: Corona V4 — instalación escultórica ── */
+/* â”€â”€ Acto III: Corona V4 â€” instalaciÃ³n escultÃ³rica â”€â”€ */
 
 .co-corona {
   --c-fondo: #0e0c09;
@@ -749,7 +749,7 @@
   overflow: hidden;
 }
 
-/* Composición: canvas + lateral (mobile: stacked, desktop: side by side) */
+/* ComposiciÃ³n: canvas + lateral (mobile: stacked, desktop: side by side) */
 .co-corona__composicion {
   display: grid;
   grid-template-columns: 1fr;
@@ -773,7 +773,7 @@
 .co-corona__lienzo {
   position: relative;
   width: 100%;
-  /* En móvil: fija proporción razonable. En desktop: usa el espacio de la columna */
+  /* En mÃ³vil: fija proporciÃ³n razonable. En desktop: usa el espacio de la columna */
   aspect-ratio: 4 / 3;
   cursor: ns-resize;
   touch-action: none;
@@ -829,7 +829,7 @@
   font-style: italic;
 }
 
-/* Narrativa dinámica */
+/* Narrativa dinÃ¡mica */
 .co-corona__narrativa {
   min-height: 4.5em;
   position: relative;
@@ -845,7 +845,7 @@
   animation: co-fadein 0.6s ease-out both;
 }
 
-/* Control editorial de presión */
+/* Control editorial de presiÃ³n */
 .co-corona__control {
   display: flex;
   flex-direction: column;
@@ -947,7 +947,7 @@
   outline-offset: 4px;
 }
 
-/* Botón de liberación (aparece al máximo) */
+/* BotÃ³n de liberaciÃ³n (aparece al mÃ¡ximo) */
 .co-corona__liberar {
   appearance: none;
   background: none;
@@ -975,7 +975,7 @@
   outline-offset: 2px;
 }
 
-/* Instrucción */
+/* InstrucciÃ³n */
 .co-corona__instruccion {
   font-size: 0.8125rem;
   color: var(--c-muted);
@@ -1038,7 +1038,7 @@
   }
 }
 
-/* ── Acto IV: Cierre ──────────────────────── */
+/* â”€â”€ Acto IV: Cierre â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 
 .co-cierre {
   padding: clamp(5rem, 14vh, 10rem) var(--co-gutter) clamp(4rem, 10vh, 7rem);
@@ -1111,7 +1111,7 @@
   );
 }
 
-/* Atención secuencial: rostro → corona → manos/caña → conjunto completo.
+/* AtenciÃ³n secuencial: rostro â†’ corona â†’ manos/caÃ±a â†’ conjunto completo.
    Conecta el cierre con los tres descubrimientos del Acto II. */
 @keyframes co-atencion {
   0%   { --luz: 0%;   --luz-x: 48%; --luz-y: 35%; }
@@ -1236,7 +1236,7 @@
   }
 }
 
-/* ── Comprender ───────────────────────────── */
+/* â”€â”€ Comprender â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 
 .co-comprender {
   max-width: 42rem;
@@ -1276,7 +1276,7 @@
   margin: 0;
 }
 
-/* ── Footer ───────────────────────────────── */
+/* â”€â”€ Footer â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 
 .co-footer {
   border-top: 1px solid var(--c-linea);
@@ -1343,7 +1343,7 @@
   color: var(--c-ink);
 }
 
-/* ── Utilidades ───────────────────────────── */
+/* â”€â”€ Utilidades â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 
 .sr-only {
   position: absolute;
@@ -1357,7 +1357,7 @@
   border: 0;
 }
 
-/* ── Reduced motion ───────────────────────── */
+/* â”€â”€ Reduced motion â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 
 @media (prefers-reduced-motion: reduce) {
   .co-corona__pista {
@@ -1370,7 +1370,7 @@
   }
 }
 
-/* ── Responsive: 320px ────────────────────── */
+/* â”€â”€ Responsive: 320px â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 
 @media (max-width: 23.9375rem) {
   .co-hero__pintura {
@@ -1378,7 +1378,7 @@
   }
 }
 
-/* ── Responsive: >1440px ──────────────────── */
+/* â”€â”€ Responsive: >1440px â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 
 @media (min-width: 90rem) {
   .co-hero__pintura {
@@ -1387,7 +1387,7 @@
 
 }
 
-/* ── Responsive: >1920px ──────────────────── */
+/* â”€â”€ Responsive: >1920px â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 
 @media (min-width: 120rem) {
   .theme-corona {
@@ -1395,8 +1395,8 @@
   }
 }
 
-/* ── Pulido editorial de escritorio (≥64rem) ──
-   Solo reparte mejor el espacio: móvil y tablet no cambian. */
+/* â”€â”€ Pulido editorial de escritorio (â‰¥64rem) â”€â”€
+   Solo reparte mejor el espacio: mÃ³vil y tablet no cambian. */
 @media (min-width: 64rem) {
   /* Acto I: pintura y ficha lado a lado, el conjunto cabe en una pantalla */
   .co-hero {

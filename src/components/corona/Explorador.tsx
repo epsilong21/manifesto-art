@@ -14,14 +14,14 @@ const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 type Foco = { s: number; px: number; py: number; mx: number; my: number };
 
 const FOCOS: Foco[] = [
-  { s: 2.1, px: 41, py: 46, mx: 29, my: 39 },
+  { s: 1.8, px: 42, py: 36, mx: 29, my: 39 },
   { s: 1.9, px: 42, py: 32, mx: 45, my: 18 },
   { s: 2.0, px: 62, py: 60, mx: 86, my: 82 },
 ];
 
 const FOCOS_D03: Foco[] = [
   { s: 2.0, px: 62, py: 60, mx: 86, my: 82 },
-  { s: 2.0, px: 28, py: 65, mx: 50, my: 76 },
+  { s: 2.0, px: 25, py: 72, mx: 50, my: 76 },
 ];
 
 const PAUSA_CONJUNTO_MS = 280;
