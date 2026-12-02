@@ -289,6 +289,15 @@ export function Presencia() {
   const cand = candidata();
   const est = ESTACIONES[vista.estacion];
   const revela = fase === "instalacion" && vista.alineado;
+
+  // Regreso automático: 2.5 s después de llegar a la revelación, vuelve la pintura
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (!revela || reducido) return;
+    const id = window.setTimeout(salir, 2500);
+    return () => window.clearTimeout(id);
+  }, [revela, reducido]); // salir es estable (useCallback)
+
   const noHayInst = !glOk;
   const textoEstado = fase === "instalacion" ? ANUNCIO[vista.estacion] + (vista.alineado ? " El centro está vacío." : "") : anuncio;
   const local = repro.estado === "integra" && repro.origen === "local-pendiente";
