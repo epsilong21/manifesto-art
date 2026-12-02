@@ -422,34 +422,35 @@ export function Presencia() {
               <span className="pr-rotulo pr-rotulo--int">Interpretación</span> Una instalación original de MANIFESTO, a tu
               ritmo. Puedes quedarte con la pintura.
             </p>
-            <div className="pr-fuentes pr-cromo">
-              <p className="pr-fichas">
-                <a href={FICHAS.catalogo.url} target="_blank" rel="noopener noreferrer">{FICHAS.catalogo.nombre}</a>
-                <a href={FICHAS.museo.url} target="_blank" rel="noopener noreferrer">{FICHAS.museo.nombre}</a>
-              </p>
-              {cand.estado === "sin" ? (
-                <p className="pr-derechos">
-                  {OBRA.derechos}. Protegida por derechos de autor hasta el {DERECHOS_DALI.hasta} ({DERECHOS_DALI.gestion});
-                  reproducirla requiere su autorización, que no consta en esta edición. Esta página es un proyecto editorial
-                  de divulgación e interpretación: la pintura original y la instalación de MANIFESTO que sigue son cosas
-                  distintas y se presentan por separado. MANIFESTO no está afiliado a la Fundació Gala-Salvador Dalí ni a
-                  VEGAP. Consultas o reclamaciones de derechos:{" "}
-                  <a href={`mailto:${CONTACTO_LEGAL.correo}`}>{CONTACTO_LEGAL.correo}</a> · <Link href="/aviso-legal">Aviso legal</Link>.
-                </p>
-              ) : cand.estado === "integra" && cand.origen === "editorial-sin-licencia" ? (
-                <p className="pr-derechos">
-                  {OBRA.derechos}. Protegida por derechos de autor hasta el {DERECHOS_DALI.hasta} ({DERECHOS_DALI.gestion}).
-                  No hay autorización de VEGAP ni de la Fundació Gala-Salvador Dalí: esta reproducción se publica por
-                  decisión editorial de MANIFESTO S.A.S., con finalidad divulgativa, y se retirará si lo pide el titular
-                  de los derechos. Este aviso no concede ni sustituye ninguna autorización. La pintura original y la
-                  instalación de MANIFESTO que sigue son cosas distintas y se presentan por separado. MANIFESTO no está
-                  afiliado a la Fundació Gala-Salvador Dalí ni a VEGAP. Consultas o reclamaciones de derechos:{" "}
-                  <a href={`mailto:${CONTACTO_LEGAL.correo}`}>{CONTACTO_LEGAL.correo}</a> · <Link href="/aviso-legal">Aviso legal</Link>.
-                </p>
-              ) : null}
-            </div>
           </div>
         </div>
+
+        <footer className="pr-pie pr-cromo">
+          <p className="pr-fichas">
+            <a href={FICHAS.catalogo.url} target="_blank" rel="noopener noreferrer">{FICHAS.catalogo.nombre}</a>
+            <a href={FICHAS.museo.url} target="_blank" rel="noopener noreferrer">{FICHAS.museo.nombre}</a>
+          </p>
+          {cand.estado === "sin" ? (
+            <p className="pr-derechos">
+              {OBRA.derechos}. Protegida por derechos de autor hasta el {DERECHOS_DALI.hasta} ({DERECHOS_DALI.gestion});
+              reproducirla requiere su autorización, que no consta en esta edición. Esta página es un proyecto editorial
+              de divulgación e interpretación: la pintura original y la instalación de MANIFESTO que sigue son cosas
+              distintas y se presentan por separado. MANIFESTO no está afiliado a la Fundació Gala-Salvador Dalí ni a
+              VEGAP. Consultas o reclamaciones de derechos:{" "}
+              <a href={`mailto:${CONTACTO_LEGAL.correo}`}>{CONTACTO_LEGAL.correo}</a> · <Link href="/aviso-legal">Aviso legal</Link>.
+            </p>
+          ) : cand.estado === "integra" && cand.origen === "editorial-sin-licencia" ? (
+            <p className="pr-derechos">
+              {OBRA.derechos}. Protegida por derechos de autor hasta el {DERECHOS_DALI.hasta} ({DERECHOS_DALI.gestion}).
+              No hay autorización de VEGAP ni de la Fundació Gala-Salvador Dalí: esta reproducción se publica por
+              decisión editorial de MANIFESTO S.A.S., con finalidad divulgativa, y se retirará si lo pide el titular
+              de los derechos. Este aviso no concede ni sustituye ninguna autorización. La pintura original y la
+              instalación de MANIFESTO que sigue son cosas distintas y se presentan por separado. MANIFESTO no está
+              afiliado a la Fundació Gala-Salvador Dalí ni a VEGAP. Consultas o reclamaciones de derechos:{" "}
+              <a href={`mailto:${CONTACTO_LEGAL.correo}`}>{CONTACTO_LEGAL.correo}</a> · <Link href="/aviso-legal">Aviso legal</Link>.
+            </p>
+          ) : null}
+        </footer>
       </main>
 
       {/* ═══ La instalación 3D (B) ═══ */}
@@ -644,6 +645,7 @@ export function Presencia() {
             </details>
           </footer>
         </div>
+        <div className="pr-brillo" aria-hidden="true" />
       </section>
 
       {/* Omitir transición (siempre disponible mientras dura) */}

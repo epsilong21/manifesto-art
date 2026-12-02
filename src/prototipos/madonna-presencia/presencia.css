@@ -1135,6 +1135,29 @@
 .pr[data-fase="volviendo"] .pr-barra {
   animation: pr-entra calc(var(--pr-t-barras-dur) * 1ms) ease calc(var(--pr-t-barras) * 1ms) both;
 }
+/* Brillo de bienvenida: un pulso de luz cálida que coincide con la aparición de la lámina y se desvanece.
+   Arranca 210 ms antes de --pr-t-sust, alcanza el pico justo cuando la pintura entra, y se apaga en ~500 ms.
+   mix-blend-mode: screen → la luz se suma sin tapar la pintura ni el fondo oscuro. */
+@keyframes pr-brillo-surge {
+  0%   { opacity: 0; }
+  30%  { opacity: 1; }
+  100% { opacity: 0; }
+}
+.pr-brillo {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  background: radial-gradient(ellipse 55% 65% at 50% 50%,
+    rgb(255 250 235 / 0.88) 0%,
+    rgb(224 164 88 / 0.38) 42%,
+    transparent 70%);
+  opacity: 0;
+}
+.pr[data-fase="volviendo"] .pr-brillo {
+  animation: pr-brillo-surge 700ms ease calc(var(--pr-t-sust) * 1ms - 210ms) both;
+}
+
 /* A1 y A2: la lámina aparece opaca (duración 0: corte, nunca translúcida). El contenedor escénico sale con ella (A1: en el
    mismo instante, un solo fotograma) o antes, con un fundido breve (A2: queda un instante oscuro entre ambos). */
 .pr[data-fase="volviendo"]:not([data-alt="a"]) .pr-inst {
