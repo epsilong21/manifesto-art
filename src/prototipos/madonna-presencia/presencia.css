@@ -1144,8 +1144,9 @@
   100% { opacity: 0; }
 }
 .pr-brillo {
-  position: absolute;
+  position: fixed;
   inset: 0;
+  z-index: 30;
   pointer-events: none;
   mix-blend-mode: screen;
   background: radial-gradient(ellipse 55% 65% at 50% 50%,
@@ -1154,7 +1155,7 @@
     transparent 70%);
   opacity: 0;
 }
-.pr[data-fase="volviendo"] .pr-brillo {
+.pr[data-brillo-activo="si"] .pr-brillo {
   animation: pr-brillo-surge 700ms ease calc(var(--pr-t-sust) * 1ms - 210ms) both;
 }
 

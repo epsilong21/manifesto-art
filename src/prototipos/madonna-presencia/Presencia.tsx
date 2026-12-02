@@ -85,6 +85,7 @@ export function Presencia() {
   const [opciones, setOpciones] = useState(false);
   const [ventana, setVentana] = useState({ x: 0, y: 0, w: 0, h: 0 });
   const [arq, setArq] = useState<Cavidad>(false);
+  const [brilloActivo, setBrilloActivo] = useState(false);
 
   const apiRef = useRef<InstalacionApi>(null);
   const sliderRef = useRef<HTMLInputElement>(null);
@@ -94,6 +95,7 @@ export function Presencia() {
   const capaRef = useRef<HTMLElement>(null);
   const marcoRef = useRef<(HTMLImageElement & SVGSVGElement) | null>(null);
   const principalRef = useRef<HTMLButtonElement>(null);
+  const brilloTimerRef = useRef(0);
   const regRef = useRef<Encuadre>(ENCUADRE0);
   const vpRef = useRef({ w: 1, h: 1 });
   const timer = useRef(0);
@@ -178,7 +180,11 @@ export function Presencia() {
   useEffect(() => { if (fase === "regreso" || fase === "instalacion") medir(); }, [fase, medir]);
 
   const cortar = () => { setCorte(true); requestAnimationFrame(() => requestAnimationFrame(() => setCorte(false))); };
-  const limpiar = () => { window.clearTimeout(timer.current); timer.current = 0; };
+  const limpiar = () => {
+    window.clearTimeout(timer.current); timer.current = 0;
+    if (brilloTimerRef.current) { window.clearTimeout(brilloTimerRef.current); brilloTimerRef.current = 0; }
+    setBrilloActivo(false);
+  };
 
   /* ── Transiciones ── */
   const entrar = useCallback((modo: Desde) => {
@@ -221,9 +227,14 @@ export function Presencia() {
       setFase("encuentro");
       return;
     }
+    setBrilloActivo(true);
     apiRef.current?.coreografia(clavesRegreso(reg, variante));
     setFase("volviendo");
-    if (!detenerRef.current) timer.current = window.setTimeout(() => { timer.current = 0; setFase("encuentro"); }, TIEMPOS[variante].total);
+    if (!detenerRef.current) {
+      const sust = TIEMPOS[variante].sust;
+      timer.current = window.setTimeout(() => { timer.current = 0; setFase("encuentro"); }, sust);
+      brilloTimerRef.current = window.setTimeout(() => { brilloTimerRef.current = 0; setBrilloActivo(false); }, sust + 500);
+    }
   }, [medir]);
 
   const omitir = useCallback(() => {
@@ -351,6 +362,7 @@ export function Presencia() {
       data-corte={corte ? "si" : "no"}
       data-reducido={reducido ? "si" : "no"}
       data-alineado={revela ? "si" : "no"}
+      data-brillo-activo={brilloActivo ? "si" : "no"}
       data-opciones={opciones ? "si" : "no"}
       data-est={vista.cerca ? vista.estacion : "x"}
       data-repro={repro.estado === "sin" ? "sin" : repro.origen}
@@ -654,7 +666,6 @@ export function Presencia() {
             </details>
           </footer>
         </div>
-        <div className="pr-brillo" aria-hidden="true" />
       </section>
 
       {/* Omitir transición (siempre disponible mientras dura) */}
@@ -668,6 +679,7 @@ export function Presencia() {
       </button>
 
       <p className="pr-estado" role="status" aria-live="polite">{textoEstado}</p>
+      <div className="pr-brillo" aria-hidden="true" />
     </div>
   );
 }
