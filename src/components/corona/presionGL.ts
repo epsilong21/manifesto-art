@@ -340,29 +340,23 @@ void main(){
   float pr = uPresion;
   vec3 n = aNrm;
 
-  // Ensamblaje: pr=0 → rama plana horizontal, pr=1 → corona completa
-  vec3 c = aCen;
-  float th = atan(c.z, c.x);
+  // Morph real: cada hebra pasa de palo recto a anillo de corona.
+  // Separamos posición = centro + offset de sección transversal.
+  // El offset (grosor de hebra) se conserva; solo se interpola el centro.
+  vec3 dispToCen = aPos - aCen;
+  float th = atan(aCen.z, aCen.x);  // -PI .. PI según posición en el anillo
 
-  // Aplana el anillo en z (rama) y lo estira en x; a pr=1 recupera la forma circular
-  float buildZ = mix(0.0, 1.0, pr);
-  float buildX = mix(1.35, 1.0, pr);
-  c.z *= buildZ;
-  c.x *= buildX;
+  // Centro de la hebra en estado de «rama»: linealiza el anillo en un palo horizontal
+  // th / PI mapea -PI..PI → -1..1; multiplicar por 0.78 (≈ R0*1.4) da la longitud del palo
+  vec3 branchCen = vec3(th / 3.14159 * 0.78, aCen.y * 0.28, 0.0);
 
-  // Leve rebote mientras las ramas se curvan hacia su lugar
-  float settle = pr * (1.0 - pr) * 0.12 * sin(th * 2.5 + 1.4);
-  c.y += settle;
-  c.y *= mix(0.85, 1.0, pr);
+  // Leve sacudida de ensamblaje a mitad del recorrido
+  float wobble = pr * (1.0 - pr) * 0.07 * sin(th * 3.0 + 1.5);
+  branchCen.y += wobble;
 
-  float tt = aMeta.y;
-  if (tt > 0.0) {
-    // A pr=0 las espinas apuntan hacia afuera (rama suelta); a pr=1 orientación natural
-    vec2 fromC = normalize(c.xz + vec2(0.0001));
-    c.xz += fromC * (1.0 - pr) * 0.07 * tt;
-  }
-
-  vec3 p = c + (aPos - aCen) * mix(0.9, 1.0, pr);
+  // Interpolar centro: rama → corona
+  vec3 c = mix(branchCen, aCen, pr);
+  vec3 p = c + dispToCen;
 
 
   float cy = cos(uYaw), sy2 = sin(uYaw);
