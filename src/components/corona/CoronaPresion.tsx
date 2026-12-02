@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { ACTO_III } from "@/content/corona";
 import {
   type PresionState,
   destruir,
@@ -13,17 +14,27 @@ const DPR_MOVIL = 1.25;
 const DPR_DESK = 1.5;
 const FPS_CAP = 30;
 const FRAME_INTERVAL = 1000 / FPS_CAP;
-const IDLE_RETURN_DELAY = 4000;
-const IDLE_RETURN_SPEED = 0.12;
-const DRAG_SENSITIVITY = 2.0;
+const IDLE_RETURN_DELAY = 5000;
+const IDLE_RETURN_SPEED = 0.1;
+const DRAG_SENSITIVITY = 2.2;
+/* Histéresis para los textos: umbral de subida = techo, bajada = techo - HIST. */
+const HIST = 0.04;
 
-/** Atmósfera: curva suave con techo bajo; la deformación sigue la presión real. */
-function atmosfera(p: number) {
-  const a = p * p * (3 - 2 * p);
-  return {
-    vignette: 0.15 + a * 0.3,
-    glow: 0.3 + a * 0.5,
-  };
+function momentoActivo(p: number, prev: number): number {
+  const m = ACTO_III.momentos;
+  /* subiendo: primer momento cuyo techo > p */
+  for (let i = 0; i < m.length; i++) {
+    if (p < m[i].techo) {
+      /* bajando con histéresis: si ya estábamos en un momento más alto, mantenerlo */
+      if (prev > i) {
+        for (let j = prev; j > i; j--) {
+          if (p >= m[j - 1].techo - HIST) return j;
+        }
+      }
+      return i;
+    }
+  }
+  return m.length - 1;
 }
 
 export function CoronaPresion() {
@@ -36,6 +47,7 @@ export function CoronaPresion() {
   const lastInterRef = useRef(0);
   const restartRef = useRef<(() => void) | null>(null);
   const interactedRef = useRef(false);
+  const prevMomentoRef = useRef(0);
 
   const draggingRef = useRef(false);
   const dragStartYRef = useRef(0);
@@ -44,6 +56,7 @@ export function CoronaPresion() {
   const [presion, setPresion] = useState(0);
   const [fallback, setFallback] = useState(false);
   const [interacted, setInteracted] = useState(false);
+  const [momento, setMomento] = useState(0);
 
   const dpr = useCallback(
     () =>
@@ -53,15 +66,6 @@ export function CoronaPresion() {
         : DPR_DESK,
     [],
   );
-
-  const updateCSSVar = useCallback((p: number) => {
-    const el = seccionRef.current;
-    if (!el) return;
-    el.style.setProperty("--co-presion", String(p));
-    const a = atmosfera(p);
-    el.style.setProperty("--co-vignette-o", String(a.vignette));
-    el.style.setProperty("--co-glow-o", String(a.glow));
-  }, []);
 
   useEffect(() => {
     const cv = canvasRef.current;
@@ -96,8 +100,14 @@ export function CoronaPresion() {
       const sinceInter = now - lastInterRef.current;
       if (sinceInter > IDLE_RETURN_DELAY && st.presion > 0.001) {
         st.presion = Math.max(0, st.presion - IDLE_RETURN_SPEED * dt);
+        const m = momentoActivo(st.presion, prevMomentoRef.current);
+        if (m !== prevMomentoRef.current) {
+          prevMomentoRef.current = m;
+          setMomento(m);
+        }
         setPresion(st.presion);
-        updateCSSVar(st.presion);
+        const el = seccionRef.current;
+        if (el) el.style.setProperty("--co-presion", String(st.presion));
       }
 
       if (st.reducido) st.presionVis = st.presion;
@@ -134,10 +144,7 @@ export function CoronaPresion() {
         if (e.isIntersecting) reiniciar();
         else {
           const st = stateRef.current;
-          if (st?.raf) {
-            cancelAnimationFrame(st.raf);
-            st.raf = 0;
-          }
+          if (st?.raf) { cancelAnimationFrame(st.raf); st.raf = 0; }
         }
       },
       { threshold: 0.05 },
@@ -147,10 +154,7 @@ export function CoronaPresion() {
     const onVis = () => {
       if (document.hidden) {
         const st = stateRef.current;
-        if (st?.raf) {
-          cancelAnimationFrame(st.raf);
-          st.raf = 0;
-        }
+        if (st?.raf) { cancelAnimationFrame(st.raf); st.raf = 0; }
       } else if (visibleRef.current) {
         reiniciar();
       }
@@ -173,7 +177,7 @@ export function CoronaPresion() {
       if (stateRef.current) destruir(stateRef.current);
       stateRef.current = null;
     };
-  }, [dpr, updateCSSVar]);
+  }, [dpr]);
 
   const applyPressure = useCallback(
     (p: number) => {
@@ -181,8 +185,14 @@ export function CoronaPresion() {
       const st = stateRef.current;
       if (!st) return;
       st.presion = clamped;
+      const m = momentoActivo(clamped, prevMomentoRef.current);
+      if (m !== prevMomentoRef.current) {
+        prevMomentoRef.current = m;
+        setMomento(m);
+      }
       setPresion(clamped);
-      updateCSSVar(clamped);
+      const el = seccionRef.current;
+      if (el) el.style.setProperty("--co-presion", String(clamped));
       lastInterRef.current = performance.now();
       if (!interactedRef.current) {
         interactedRef.current = true;
@@ -190,7 +200,7 @@ export function CoronaPresion() {
       }
       restartRef.current?.();
     },
-    [updateCSSVar],
+    [],
   );
 
   const onPointerDown = useCallback((e: React.PointerEvent) => {
@@ -206,25 +216,18 @@ export function CoronaPresion() {
       const el = cajaRef.current;
       if (!el) return;
       const deltaY = e.clientY - dragStartYRef.current;
-      const normalizedDelta = deltaY / el.clientHeight;
-      applyPressure(
-        dragStartPressureRef.current + normalizedDelta * DRAG_SENSITIVITY,
-      );
+      applyPressure(dragStartPressureRef.current + (deltaY / el.clientHeight) * DRAG_SENSITIVITY);
     },
     [applyPressure],
   );
 
   const onPointerUp = useCallback((e: React.PointerEvent) => {
     draggingRef.current = false;
-    try {
-      (e.target as HTMLElement).releasePointerCapture(e.pointerId);
-    } catch {}
+    try { (e.target as HTMLElement).releasePointerCapture(e.pointerId); } catch {}
   }, []);
 
   const onSlider = useCallback(
-    (e: React.ChangeEvent<HTMLInputElement>) => {
-      applyPressure(parseFloat(e.target.value));
-    },
+    (e: React.ChangeEvent<HTMLInputElement>) => applyPressure(parseFloat(e.target.value)),
     [applyPressure],
   );
 
@@ -232,28 +235,26 @@ export function CoronaPresion() {
     (e: React.KeyboardEvent) => {
       const st = stateRef.current;
       if (!st) return;
-      const step = 0.05;
-      if (e.key === "ArrowUp" || e.key === "ArrowLeft") {
-        applyPressure(st.presion - step);
-      } else if (e.key === "ArrowDown" || e.key === "ArrowRight") {
-        applyPressure(st.presion + step);
-      } else return;
+      if (e.key === "ArrowUp" || e.key === "ArrowLeft") applyPressure(st.presion - 0.05);
+      else if (e.key === "ArrowDown" || e.key === "ArrowRight") applyPressure(st.presion + 0.05);
+      else return;
       e.preventDefault();
     },
     [applyPressure],
   );
 
+  const liberar = useCallback(() => applyPressure(0), [applyPressure]);
+
+  const presionPct = Math.round(presion * 100);
+  const momentoTexto = ACTO_III.momentos[momento].texto;
+  const esMáximo = presion >= 0.9;
+
   if (fallback) {
     return (
-      <section className="co-corona" aria-label="El peso">
+      <section className="co-corona" aria-label="El peso invisible">
         <header className="co-corona__cab">
-          <p className="co-kicker co-kicker--dark" aria-hidden="true">
-            Acto III
-          </p>
-          <h2 className="co-corona__h">El peso</h2>
-          <span className="co-corona__tipo">
-            Interpretación de MANIFESTO
-          </span>
+          <p className="co-kicker co-kicker--dark" aria-hidden="true">Acto III</p>
+          <h2 className="co-corona__h">{ACTO_III.titulo}</h2>
         </header>
         <div className="co-fallback">
           <p>Esta instalación requiere un navegador con WebGL2.</p>
@@ -266,22 +267,11 @@ export function CoronaPresion() {
     <section
       ref={seccionRef}
       className="co-corona"
-      style={{
-        "--co-presion": presion,
-        "--co-vignette-o": atmosfera(presion).vignette,
-        "--co-glow-o": atmosfera(presion).glow,
-      } as React.CSSProperties}
-      aria-label="El peso"
+      style={{ "--co-presion": presion } as React.CSSProperties}
+      aria-label="El peso invisible"
     >
-      <header className="co-corona__cab">
-        <p className="co-kicker co-kicker--dark" aria-hidden="true">
-          Acto III
-        </p>
-        <h2 className="co-corona__h">El peso</h2>
-        <span className="co-corona__tipo">Interpretación de MANIFESTO</span>
-      </header>
-
-      <div className="co-corona__escenario">
+      <div className="co-corona__composicion">
+        {/* ── Zona escultórica: canvas ─────────────── */}
         <div
           ref={cajaRef}
           className="co-corona__lienzo"
@@ -292,46 +282,81 @@ export function CoronaPresion() {
           onKeyDown={onKey}
           tabIndex={0}
           role="img"
-          aria-label="Corona de espinas tridimensional. Arrastra hacia abajo para comprimir la corona. Usa las flechas como alternativa."
+          aria-label={`Corona de espinas tridimensional. Presión actual: ${presionPct} por ciento. ${momentoTexto} Arrastra hacia abajo para comprimir.`}
         >
           <canvas ref={canvasRef} aria-hidden="true" />
           {!interacted && (
             <p className="co-corona__pista" aria-hidden="true">
-              Arrastra hacia abajo
+              <span className="co-corona__pista-flecha" aria-hidden="true">↓</span>
+              Arrastra la corona
             </p>
           )}
         </div>
-      </div>
 
-      <div className="co-corona__respuesta">
-        <p className="co-corona__pie" aria-live="polite">
-          {presion < 0.3
-            ? "La corona descansa. Ramas secas y espinas sostenidas en equilibrio."
-            : presion < 0.7
-              ? "La presión aumenta. Las ramas se acercan, las espinas buscan el centro."
-              : "La corona se aprieta. El peso no necesita ser visible para ser real."}
-        </p>
+        {/* ── Panel narrativo + control ─────────────── */}
+        <aside className="co-corona__lateral">
+          <header className="co-corona__cab">
+            <p className="co-kicker co-kicker--dark" aria-hidden="true">Acto III</p>
+            <h2 className="co-corona__h">{ACTO_III.titulo}</h2>
+            <span className="co-corona__tipo">Interpretación de MANIFESTO</span>
+          </header>
 
-        <div className="co-corona__control">
-          <label htmlFor="corona-presion" className="co-corona__label">
-            Presión
-          </label>
-          <input
-            id="corona-presion"
-            className="co-corona__slider"
-            type="range"
-            min="0"
-            max="1"
-            step="0.01"
-            value={presion}
-            onChange={onSlider}
-            aria-label="Nivel de presión sobre la corona"
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-valuenow={Math.round(presion * 100)}
-            aria-valuetext={`${Math.round(presion * 100)} por ciento`}
-          />
-        </div>
+          <p className="co-corona__intro">{ACTO_III.intro}</p>
+
+          {/* Narrativa dinámica */}
+          <div
+            className="co-corona__narrativa"
+            aria-live="polite"
+            aria-atomic="true"
+          >
+            <p className="co-corona__pie" key={momento}>{momentoTexto}</p>
+          </div>
+
+          {/* Control de presión */}
+          <div className="co-corona__control">
+            <div className="co-corona__presion-vis" aria-hidden="true">
+              <div
+                className="co-corona__presion-relleno"
+                style={{ width: `${presionPct}%` }}
+              />
+              <span className="co-corona__presion-pct">{presionPct}%</span>
+            </div>
+
+            <label htmlFor="corona-presion" className="co-corona__label">
+              <span className="co-corona__label-izq">El reposo</span>
+              <span className="co-corona__label-der">Compresión máxima</span>
+            </label>
+            <input
+              id="corona-presion"
+              className="co-corona__slider"
+              type="range"
+              min="0"
+              max="1"
+              step="0.01"
+              value={presion}
+              onChange={onSlider}
+              aria-label="Nivel de presión sobre la corona"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={presionPct}
+              aria-valuetext={`${presionPct} por ciento`}
+            />
+
+            {esMáximo && (
+              <button
+                type="button"
+                className="co-corona__liberar"
+                onClick={liberar}
+              >
+                {ACTO_III.liberacion}
+              </button>
+            )}
+          </div>
+
+          <p className="co-corona__instruccion" aria-hidden="true">
+            {ACTO_III.instruccion}
+          </p>
+        </aside>
       </div>
     </section>
   );

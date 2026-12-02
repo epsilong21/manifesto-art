@@ -26,27 +26,64 @@ export const DOCUMENTADO = [
   "Reni evita la violencia explícita. No hay sangre abundante, no hay verdugos, no hay multitud. El sufrimiento se expresa a través de la mirada, la inclinación del rostro y la luz que modela la piel con una suavidad casi escultórica.",
 ];
 
-export const DESCUBRIMIENTOS = [
+export interface Descubrimiento {
+  id: string;
+  titulo: string;
+  /** Qué observar en la pintura — factual. */
+  observacion: string;
+  /** Contexto documentado (opcional). */
+  contexto?: string;
+  /** Lectura interpretativa de MANIFESTO. */
+  interpretacion: string;
+  /** Etiqueta de tipo para mostrar en UI. */
+  tipo: string;
+  /** Sub-momentos dentro del descubrimiento (ej. D03). */
+  subMomentos?: { titulo: string; observacion: string }[];
+}
+
+export const DESCUBRIMIENTOS: Descubrimiento[] = [
   {
     id: "luz",
     titulo: "La luz que modela",
-    texto:
-      "La luz cae desde la izquierda y recorre la piel con una suavidad casi escultórica. Reni no pinta sombras: las disuelve. La transición entre luz y oscuridad en el pecho, el cuello y el pómulo no tiene bordes. La carne parece translúcida, modelada con luz en lugar de con líneas.",
+    observacion:
+      "La luz cae desde la izquierda y recorre la piel con una suavidad sin bordes. La transición entre luz y sombra en el cuello, el pómulo y la frente no termina: se disuelve. La carne parece traslúcida, modelada desde dentro en lugar de iluminada desde fuera.",
+    contexto:
+      "Reni emplea el sfumato lumínico —la técnica que Leonardo llevó a la pintura de figuras— para evitar los contornos duros. En su período tardío, esta disolución de la sombra se vuelve más pronunciada: la piel ya no tiene materialidad pesada.",
+    interpretacion:
+      "Una luz que no revela: envuelve. Reni convierte la piel en un material que parece contener su propia claridad. No ilumina el dolor — lo trasciende.",
     tipo: "Observación documentada",
   },
   {
     id: "corona-detalle",
     titulo: "La corona sin sangre",
-    texto:
-      "Otros pintores del Ecce Homo muestran espinas clavadas en la carne y sangre corriendo por la frente. Reni no. Su corona descansa sobre la cabeza sin presión visible: no hay heridas, no hay sangre en el rostro. El instrumento de tortura se ha convertido en algo casi ceremonial. La paradoja central de esta pintura: el símbolo más pesado, representado sin peso.",
+    observacion:
+      "La corona de espinas descansa sobre la cabeza sin presión aparente. No hay heridas visibles en el rostro, no hay sangre corriendo por la frente. Las espinas no parecen clavadas: flotan sobre el cabello como si no tuviesen peso.",
+    contexto:
+      "La representación de llagas y sangre abundante era frecuente en el Ecce Homo del siglo XVII. Reni la rechaza sistemáticamente: en sus versiones del tema, la violencia física está siempre contenida o ausente.",
+    interpretacion:
+      "La paradoja central de esta pintura: el símbolo más pesado, representado sin peso. Reni no niega el sufrimiento — lo interioriza. El dolor no está en la corona: está en la mirada que se eleva por encima de ella.",
     tipo: "Observación documentada",
   },
   {
     id: "cana",
     titulo: "La caña y el manto",
-    texto:
-      "Cristo sostiene una caña: el cetro de burla que los soldados le entregaron. El manto púrpura sobre el hombro izquierdo es la parodia de la vestimenta real. Ambos objetos de humillación están sostenidos con una dignidad que contradice su propósito. Reni elimina la violencia de la escena y la sustituye por compostura.",
+    observacion:
+      "Cristo sostiene una caña y lleva el manto púrpura sobre el hombro izquierdo —ambos atributos de la burla de los soldados. Los objetos de humillación están sostenidos con una dignidad que contradice su propósito.",
+    interpretacion:
+      "Reni sustituye la violencia por compostura. Los objetos que deberían humillar se transforman: la caña no pesa menos que un cetro, el manto no cubre menos que una túnica real. La humillación se convierte, sin gesto alguno, en soberanía.",
     tipo: "Observación documentada",
+    subMomentos: [
+      {
+        titulo: "La caña",
+        observacion:
+          "La caña —cetro de burla entregado por los soldados— es larga, ligera, claramente humillante. Sin embargo, la mano no se cierra con fuerza: la sostiene como quien sujeta algo que ya no tiene poder sobre él.",
+      },
+      {
+        titulo: "El manto",
+        observacion:
+          "El manto púrpura, visible en el borde izquierdo, es la parodia del tejido real. Reni lo representa con pliegues densos y color profundo, sin desgaste ni humillación visible. No es una tela sucia: es una tela soberana.",
+      },
+    ],
   },
 ];
 
@@ -110,3 +147,39 @@ export const INTERPRETACION_MANIFESTO = [
   "MANIFESTO no reproduce el sufrimiento de la pintura. Explora la presión invisible que permanece cuando apartamos el rostro.",
   "En la instalación, la corona deja de ser un símbolo fijo y se convierte en una estructura que responde a la fuerza. El visitante controla esa fuerza y descubre que la presión no necesita ser visible para ser real.",
 ];
+
+/** Cinco momentos narrativos para el Acto III — Interpretación de MANIFESTO. */
+export const ACTO_III = {
+  titulo: "El peso invisible",
+  intro:
+    "Reni la pintó como si no pesara. Ligera, casi ornamental. Pero una corona de espinas es una estructura de ramas secas, nudos y puntas que convergen hacia el centro. Aquí, la corona se separa de la pintura y responde a una sola variable: la presión que tú ejerces.",
+  instruccion: "Arrastra la corona hacia abajo para sentir su resistencia — o usa el control.",
+  momentos: [
+    {
+      techo: 0.08,
+      texto:
+        "A primera vista, la corona parece descansar. Su dureza permanece contenida entre la luz y el silencio.",
+    },
+    {
+      techo: 0.28,
+      texto:
+        "Lo que parecía un ornamento revela su naturaleza. Cada rama ofrece resistencia.",
+    },
+    {
+      techo: 0.52,
+      texto:
+        "La forma comienza a ceder. Las espinas convergen y la tensión ocupa el espacio que antes permanecía vacío.",
+    },
+    {
+      techo: 0.78,
+      texto:
+        "La presión transforma la materia. La serenidad que vemos en el cuadro adquiere aquí una dimensión física.",
+    },
+    {
+      techo: 1.01,
+      texto:
+        "La forma ha cedido. Sin embargo, la dignidad que reconocemos en el rostro permanece intacta.",
+    },
+  ],
+  liberacion: "Liberar la presión",
+};

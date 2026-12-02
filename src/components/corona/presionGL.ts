@@ -439,15 +439,21 @@ void main(){
   vec3 thornCol = mix(body * vec3(0.62, 0.55, 0.5), vec3(0.46, 0.34, 0.21) * (0.7 + 0.5 * h), smoothstep(0.25, 0.95, tt));
   body = mix(body, thornCol, isThorn);
 
-  vec3 L1 = normalize(vec3(-0.55, 0.8, 0.5));
+  /* Iluminación evoluciona con la presión: luz más rasante y dura en compresión */
+  vec3 L1_base = normalize(vec3(-0.55, 0.8, 0.5));
+  vec3 L1_tense = normalize(vec3(-0.78, 0.38, 0.18));
+  vec3 L1 = normalize(mix(L1_base, L1_tense, pr * 0.65));
   vec3 L2 = normalize(vec3(0.75, 0.25, -0.7));
   vec3 L3 = normalize(vec3(0.5, -0.4, 0.6));
-  vec3 key = vec3(1.0, 0.76, 0.5) * 1.25 * (1.0 - 0.1 * uAtm);
-  vec3 rimL = vec3(0.9, 0.5, 0.24) * 0.9;
-  vec3 fill = vec3(0.18, 0.2, 0.28) * 0.25;
+  float keyInt = mix(1.25, 1.65, pr * 0.55);
+  vec3 keyCold = mix(vec3(1.0, 0.76, 0.5), vec3(0.95, 0.72, 0.42), pr * 0.35);
+  vec3 key = keyCold * keyInt * (1.0 - 0.1 * uAtm);
+  vec3 rimL = vec3(0.9, 0.5, 0.24) * mix(0.9, 0.55, pr * 0.5);
+  vec3 fill = vec3(0.18, 0.2, 0.28) * mix(0.25, 0.1, pr * 0.6);
 
   float ao = vMeta.x;
-  float d1 = max(dot(N, L1), 0.0);
+  float aoBoost = 1.0 + pr * 0.25;
+  float d1 = max(dot(N, L1), 0.0) * aoBoost;
   float d2 = max(dot(N, L2), 0.0);
   float d3 = max(dot(N, L3), 0.0);
 
@@ -491,7 +497,9 @@ void main(){
   vec3 col = base + warm * halo * (0.6 - 0.2 * pr);
   float d = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453);
   col += (d - 0.5) / 255.0;
-  fragColor = vec4(col, 1.0);
+  /* Alpha: transparente en los bordes del canvas para integración con el fondo */
+  float fade = 1.0 - smoothstep(0.5, 0.95, r);
+  fragColor = vec4(col * fade, fade);
 }`;
 
 // ── WebGL helpers ───────────────────────────────────────────
@@ -569,7 +577,7 @@ function camara(aspect: number): { eye: V3; fov: number } {
 
 export function iniciar(canvas: HTMLCanvasElement): PresionState | null {
   const ctx = canvas.getContext("webgl2", {
-    alpha: false, antialias: true, powerPreference: "default",
+    alpha: true, antialias: true, powerPreference: "default", premultipliedAlpha: false,
   });
   if (!ctx) return null;
   const gl: WebGL2RenderingContext = ctx;
@@ -647,12 +655,17 @@ export function pintar(state: PresionState) {
   const { gl, prog, progBg, vao } = state;
   const pr = state.reducido ? state.presion : state.presionVis;
   const t = state.reducido ? 0 : (performance.now() - state.t0) * 0.001;
-  // Atmósfera: curva suave y contenida, independiente de la deformación
   const atm = pr * pr * (3 - 2 * pr);
-  // El vaivén se amortigua al comprimir: en presión alta la pieza queda asentada
   const asentado = 1 - Math.min(1, Math.max(0, (pr - 0.35) / 0.4));
   const yaw = 0.28 + (state.reducido ? 0 : Math.sin(t * 0.22) * 0.3 * asentado);
 
+  /* Aproximación sutil de cámara a medida que aumenta la presión */
+  const fovBase = 38 * DEG;
+  const fovZoom = fovBase - pr * 5 * DEG;
+  const proj = mat4Persp(fovZoom, state.aspect, 0.05, 30.0);
+
+  gl.enable(gl.BLEND);
+  gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   gl.disable(gl.DEPTH_TEST);
   gl.disable(gl.CULL_FACE);
   gl.useProgram(progBg);
@@ -662,10 +675,11 @@ export function pintar(state: PresionState) {
 
   gl.clear(gl.DEPTH_BUFFER_BIT);
   gl.enable(gl.DEPTH_TEST);
+  gl.disable(gl.BLEND);
 
   gl.useProgram(prog);
   gl.bindVertexArray(vao);
-  gl.uniformMatrix4fv(state.u.uMVP, false, mat4Mul(state.proj, state.view));
+  gl.uniformMatrix4fv(state.u.uMVP, false, mat4Mul(proj, state.view));
   gl.uniform1f(state.u.uPresion, pr);
   gl.uniform1f(state.u.uAtm, atm);
   gl.uniform3fv(state.u.uCam, state.camPos);
