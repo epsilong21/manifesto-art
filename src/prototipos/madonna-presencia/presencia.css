@@ -845,8 +845,17 @@
   animation: pr-llega-sube 1s cubic-bezier(0.22, 0.61, 0.36, 1) 2.1s both;
 }
 .pr[data-llegada="en-curso"] .pr-interp,
-.pr[data-llegada="en-curso"] .pr-fuentes {
+.pr[data-llegada="en-curso"] .pr-pie {
   animation: pr-llega 1s ease 2.4s both;
+}
+.pr-pie {
+  width: 100%;
+  display: grid;
+  gap: 0.4rem;
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid rgb(238 242 251 / 0.1);
+  text-align: center;
 }
 
 /* — Capa de la instalación — */
@@ -1406,7 +1415,7 @@
   .pr-texto {
     grid-column: 3;
     grid-row: 1 / -1;
-    align-self: end;
+    align-self: center;
     justify-self: start;
     max-width: 24rem;
   }
