@@ -56,11 +56,11 @@ export const AUTORIZACION: Autorizacion | null = null;
 export const PUBLICACION_EDITORIAL_SIN_LICENCIA = {
   activa: true,
   archivo: "madona-portlligat-1949-referencia.jpg",
-  /** Ancho mínimo de las variantes generadas (src/lib/imagenAnchos.json); el origen mide 295 × 380 px. */
-  ancho: 384,
+  /** Ancho mínimo de las variantes generadas (src/lib/imagenAnchos.json); el origen mide 813 × 1024 px. */
+  ancho: 640,
   credito:
-    "Reproducción de baja resolución (295 × 380 px), sin licencia de reproducción de la Fundació Gala-Salvador Dalí " +
-    "ni de VEGAP. Se publica por decisión editorial de MANIFESTO S.A.S. (25/11/2026), con finalidad educativa, y se " +
+    "Reproducción sin licencia de la Fundació Gala-Salvador Dalí ni de VEGAP. " +
+    "Se publica por decisión editorial de MANIFESTO S.A.S. (25/11/2026), con finalidad educativa, y se " +
     "retirará si lo pide el titular de los derechos. Este aviso no concede ni sustituye ninguna autorización.",
 } as const;
 

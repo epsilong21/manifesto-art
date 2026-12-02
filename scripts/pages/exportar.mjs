@@ -102,12 +102,12 @@ console.log(`Glenn: ${glenn.elegida ? `con la pintura, reproducción «${glenn.e
 // src/prototipos/madonna-presencia/reproduccion.ts, PUBLICACION_EDITORIAL_SIN_LICENCIA). Un solo archivo, sin
 // alternativa con licencia todavía: si no está en public/obras, la página usa su lámina vacía.
 const MADONA_ARCHIVO = "madona-portlligat-1949-referencia.jpg";
-const MADONA_PROPORCION = 295 / 380;
+const MADONA_PROPORCION = 813 / 1024;
 const madona = existsSync(join(raiz, "public/obras", MADONA_ARCHIVO));
 if (madona) {
   const { width, height } = await sharp(join(raiz, "public/obras", MADONA_ARCHIVO)).metadata();
   if (Math.abs(width / height / MADONA_PROPORCION - 1) > 0.01) {
-    console.error(`✗ ${MADONA_ARCHIVO} mide ${width} × ${height}: no tiene la proporción esperada (295 × 380).`);
+    console.error(`✗ ${MADONA_ARCHIVO} mide ${width} × ${height}: no tiene la proporción esperada (813 × 1024).`);
     process.exit(1);
   }
 }
