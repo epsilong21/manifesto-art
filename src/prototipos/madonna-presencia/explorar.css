@@ -1,0 +1,244 @@
+/* ─────────────────────────────────────────────────────────────
+   La Madona de Portlligat · «Explorar la obra» (V3.1)
+   Exploración guiada: cuatro lecturas curadas sobre los
+   elementos de la composición, con marco de atención sobre
+   la pintura.
+   ───────────────────────────────────────────────────────────── */
+
+.ex {
+  --ex-noche: #04060d;
+  --ex-frio: #eef2fb;
+  --ex-frio2: #b4bfd4;
+  --ex-ambar: #e0a458;
+  --ex-linea: rgb(238 242 251 / 0.16);
+  --ex-gutter: clamp(1.25rem, 5vw, 3.5rem);
+
+  position: relative;
+  background: var(--ex-noche);
+  color: var(--ex-frio);
+  font-family: var(--font-lora), Georgia, serif;
+  padding-block: clamp(3rem, 8vw, 5.5rem) clamp(2rem, 5vw, 3rem);
+  border-top: 1px solid var(--ex-linea);
+}
+
+/* ═══ Cabecera ═══ */
+.ex-intro {
+  max-width: 44rem;
+  margin-inline: auto;
+  padding-inline: var(--ex-gutter);
+  text-align: center;
+  margin-bottom: clamp(2rem, 5vw, 3.5rem);
+}
+.ex-kicker {
+  margin: 0 0 0.6rem;
+  font-family: system-ui, sans-serif;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ex-ambar);
+}
+.ex-titulo {
+  margin: 0 0 0.9rem;
+  font-family: var(--font-cormorant), "Instrument Serif", Georgia, serif;
+  font-size: clamp(1.9rem, 5vw, 2.75rem);
+  font-weight: 500;
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+}
+.ex-lead {
+  margin: 0;
+  max-width: 46ch;
+  margin-inline: auto;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  color: var(--ex-frio2);
+}
+
+/* ═══ Escena: pintura + contenido ═══ */
+.ex-escena {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(1.5rem, 4vw, 2.5rem);
+  max-width: 56rem;
+  margin-inline: auto;
+  padding-inline: var(--ex-gutter);
+  align-items: start;
+}
+
+/* ── Pintura con marco de atención ── */
+.ex-pintura {
+  position: relative;
+  width: min(280px, 100%);
+  margin-inline: auto;
+  overflow: hidden;
+  border-radius: 2px;
+  box-shadow:
+    0 1.5rem 4rem -1rem rgb(0 0 0 / 0.5),
+    0 0 0 1px rgb(238 242 251 / 0.06);
+}
+.ex-pintura__img {
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: none;
+}
+
+.ex-marco {
+  position: absolute;
+  pointer-events: none;
+  border: 1px solid rgb(224 164 88 / 0.3);
+  box-shadow:
+    0 0 24px 3px rgb(224 164 88 / 0.07),
+    0 0 0 200vmax rgb(4 6 13 / 0.72);
+  transition: left 0.8s, top 0.8s, width 0.8s, height 0.8s;
+  transition-timing-function: cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+/* ── Contenido: nav + lectura ── */
+.ex-contenido {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(1.25rem, 3vw, 2rem);
+  min-width: 0;
+}
+
+/* ── Lectura (texto editorial) ── */
+.ex-lectura {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  min-width: 0;
+}
+.ex-lectura__k {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ex-frio2);
+}
+.ex-lectura__t {
+  margin: 0;
+  font-family: var(--font-cormorant), "Instrument Serif", Georgia, serif;
+  font-size: clamp(1.5rem, 3.6vw, 2rem);
+  font-weight: 500;
+  line-height: 1.15;
+}
+.ex-lectura__texto {
+  margin: 0;
+  max-width: 52ch;
+  font-size: 1rem;
+  line-height: 1.65;
+  color: var(--ex-frio);
+}
+.ex-lectura__enlace {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-family: system-ui, sans-serif;
+  font-size: 0.8125rem;
+  color: var(--ex-ambar);
+  text-decoration: underline;
+  text-underline-offset: 0.2rem;
+  text-decoration-color: rgb(224 164 88 / 0.4);
+}
+.ex-lectura__enlace:hover,
+.ex-lectura__enlace:focus-visible {
+  text-decoration-color: var(--ex-ambar);
+}
+
+/* ═══ Navegación entre lecturas ═══ */
+.ex-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.ex-nav__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  padding: 0.3rem 0.85rem;
+  border: 1px solid var(--ex-linea);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ex-frio2);
+  font: inherit;
+  font-family: system-ui, sans-serif;
+  font-size: 0.8125rem;
+  cursor: pointer;
+  transition: border-color 0.25s, color 0.25s, background 0.25s;
+}
+.ex-nav__n {
+  font-size: 0.6875rem;
+  color: var(--ex-ambar);
+}
+.ex-nav__btn[aria-pressed="true"] {
+  border-color: var(--ex-ambar);
+  color: var(--ex-frio);
+  background: rgb(224 164 88 / 0.1);
+}
+.ex-nav__btn:focus-visible {
+  outline: 2px solid var(--ex-ambar);
+  outline-offset: 2px;
+}
+@media (hover: hover) {
+  .ex-nav__btn:hover {
+    border-color: var(--ex-ambar);
+    color: var(--ex-frio);
+  }
+}
+
+/* ═══ Puente hacia «Comprender la obra» ═══ */
+.ex-puente {
+  max-width: 44rem;
+  margin: clamp(2rem, 5vw, 3.5rem) auto 0;
+  padding-inline: var(--ex-gutter);
+  font-size: 0.9375rem;
+  font-style: italic;
+  line-height: 1.6;
+  text-align: center;
+  color: var(--ex-frio2);
+}
+
+/* ═══ Escritorio: pintura y contenido en paralelo ═══ */
+@media (min-width: 48rem) {
+  .ex-escena {
+    grid-template-columns: 300px minmax(0, 1fr);
+    gap: clamp(1.5rem, 4vw, 3rem);
+  }
+  .ex-escena:not(:has(.ex-pintura)) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ex-pintura {
+    width: 300px;
+    margin-inline: 0;
+  }
+}
+@media (min-width: 72rem) {
+  .ex-escena {
+    grid-template-columns: 340px minmax(0, 1fr);
+  }
+  .ex-escena:not(:has(.ex-pintura)) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ex-pintura {
+    width: 340px;
+  }
+}
+
+/* ═══ Accesibilidad ═══ */
+.ex a:focus-visible,
+.ex button:focus-visible {
+  outline: 2px solid var(--ex-ambar);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ex-marco,
+  .ex-nav__btn {
+    transition: none;
+  }
+}

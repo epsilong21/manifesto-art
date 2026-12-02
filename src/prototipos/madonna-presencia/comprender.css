@@ -1,0 +1,516 @@
+/* ─────────────────────────────────────────────────────────────
+   La Madona de Portlligat · «Comprender la obra» — «Siete revelaciones» (V3.3)
+   Sección documental, fuera del recorrido cinematográfico. Mismos valores de color que
+   presencia.css (continuidad visual), tipografía Lora (distinta del Cormorant del recorrido).
+   Cada capítulo se lee en tres niveles tipográficos — Revelación (numeración y título muy
+   grandes), Lectura esencial (primer párrafo con más peso, siempre visible) y Profundización
+   (resto del texto, cita, interpretación y fuentes) — sin ocultar nunca el cuerpo documentado
+   tras un clic. El capítulo activo se marca en el índice con `:target` + `:has()`, sin JS.
+   ───────────────────────────────────────────────────────────── */
+
+.cp {
+  --cp-noche: #04060d;
+  --cp-frio: #eef2fb;
+  --cp-frio2: #b4bfd4;
+  --cp-ambar: #e0a458;
+  --cp-linea: rgb(238 242 251 / 0.16);
+  --cp-panel: rgb(238 242 251 / 0.04);
+  --cp-gutter: clamp(1.25rem, 5vw, 3.5rem);
+
+  position: relative;
+  background: var(--cp-noche);
+  color: var(--cp-frio);
+  font-family: var(--font-lora), Georgia, serif;
+  padding-block: clamp(3rem, 8vw, 5.5rem) clamp(2.5rem, 6vw, 4rem);
+}
+
+/* ═══ Cabecera ═══ */
+.cp-intro {
+  max-width: 44rem;
+  margin-inline: auto;
+  padding-inline: var(--cp-gutter);
+  text-align: left;
+}
+.cp-intro__k {
+  margin: 0 0 0.6rem;
+  font-family: system-ui, sans-serif;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--cp-ambar);
+}
+.cp-intro__t {
+  margin: 0 0 0.9rem;
+  font-size: clamp(1.9rem, 5vw, 2.75rem);
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+}
+.cp-intro__lead {
+  margin: 0 0 1.75rem;
+  max-width: 54ch;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  color: var(--cp-frio2);
+}
+
+/* Índice de capítulos: rejilla que envuelve sus filas, nunca una fila con scroll horizontal.
+   Una columna en móvil estrecho (títulos largos legibles), dos desde 30rem y, con espacio
+   real de sobra, tantas como quepan a partir de 40rem. */
+.cp-indice ol {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0.25rem 0 0;
+  list-style: none;
+}
+@media (min-width: 30rem) {
+  .cp-indice ol {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.cp-indice li {
+  min-width: 0;
+}
+.cp-indice a {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 44px;
+  padding: 0.3rem 0.9rem;
+  border: 1px solid var(--cp-linea);
+  border-radius: 0.5rem;
+  font-family: system-ui, sans-serif;
+  font-size: 0.8125rem;
+  line-height: 1.3;
+  color: var(--cp-frio2);
+  text-decoration: none;
+  transition: border-color 0.15s, color 0.15s, background 0.15s;
+}
+.cp-indice__n {
+  flex: none;
+  font-size: 0.6875rem;
+  color: var(--cp-ambar);
+}
+.cp-indice a:hover,
+.cp-indice a:focus-visible {
+  border-color: var(--cp-ambar);
+  color: var(--cp-frio);
+  background: rgb(224 164 88 / 0.08);
+}
+@media (min-width: 40rem) {
+  .cp-indice ol {
+    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  }
+}
+
+/* Capítulo activo (navegado por el índice o por URL): el enlace correspondiente queda marcado,
+   sin JS — `:has()` comprueba, dentro de la sección, cuál `article` es el `:target` actual. */
+.cp:has(#cp-nacimiento:target) .cp-indice a[href="#cp-nacimiento"],
+.cp:has(#cp-gala:target) .cp-indice a[href="#cp-gala"],
+.cp:has(#cp-atomo:target) .cp-indice a[href="#cp-atomo"],
+.cp:has(#cp-simbolos:target) .cp-indice a[href="#cp-simbolos"],
+.cp:has(#cp-renacimiento:target) .cp-indice a[href="#cp-renacimiento"],
+.cp:has(#cp-portlligat:target) .cp-indice a[href="#cp-portlligat"],
+.cp:has(#cp-procedencia:target) .cp-indice a[href="#cp-procedencia"] {
+  border-color: var(--cp-ambar);
+  color: var(--cp-frio);
+  background: rgb(224 164 88 / 0.1);
+}
+
+/* ═══ Capítulos ═══ */
+.cp-capitulos {
+  margin-top: clamp(2rem, 5vw, 3.5rem);
+}
+
+.cp-cap {
+  position: relative;
+  max-width: 62rem;
+  margin-inline: auto;
+  padding: clamp(2.75rem, 7vw, 4.5rem) var(--cp-gutter) clamp(1.9rem, 5vw, 2.85rem);
+  border-top: 1px solid var(--cp-linea);
+  scroll-margin-top: 1.5rem;
+}
+.cp-cap:first-child {
+  border-top: none;
+  padding-top: clamp(1.25rem, 3vw, 1.75rem);
+}
+/* Capítulo solo documental (sin cita ni interpretación): corre a todo el ancho de lectura,
+   sin la columna lateral — rompe la repetición del mismo bloque capítulo a capítulo. */
+.cp-cap--pleno .cp-cap__revelacion {
+  max-width: 46rem;
+}
+.cp-cap--pleno .cp-p,
+.cp-cap--pleno .cp-fuentes {
+  max-width: 68ch;
+}
+
+/* Capítulo de apertura: más aire, título de mayor escala — es la primera revelación. */
+.cp-cap--apertura .cp-cap__serie {
+  font-size: clamp(3.25rem, 11vw, 6rem);
+}
+.cp-cap--apertura .cp-cap__t {
+  max-width: 34rem;
+  font-size: clamp(2rem, 5.5vw, 3rem);
+}
+.cp-cap--apertura .cp-cap__motivo {
+  top: clamp(0.5rem, 2vw, 1rem);
+  width: clamp(6rem, 14vw, 9.5rem);
+  height: clamp(6rem, 14vw, 9.5rem);
+  opacity: 0.3;
+}
+
+/* ═══ Nivel 1 — Revelación: numeración, título, idea central ═══ */
+.cp-cap__motivo {
+  position: absolute;
+  top: clamp(1.5rem, 4vw, 2.25rem);
+  right: var(--cp-gutter);
+  width: clamp(5rem, 12vw, 8rem);
+  height: clamp(5rem, 12vw, 8rem);
+  color: var(--cp-ambar);
+  opacity: 0.16;
+  pointer-events: none;
+}
+.cp-cap--b .cp-cap__motivo {
+  right: auto;
+  left: var(--cp-gutter);
+}
+.cp-motivo__svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.cp-motivo__svg circle,
+.cp-motivo__svg ellipse,
+.cp-motivo__svg path,
+.cp-motivo__svg line {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 0.6;
+}
+
+.cp-cap__revelacion {
+  position: relative;
+  max-width: 40rem;
+}
+.cp-cap--b .cp-cap__revelacion {
+  margin-left: auto;
+  text-align: right;
+}
+.cp-cap__serie {
+  margin: 0 0 0.2rem;
+  font-family: var(--font-lora), Georgia, serif;
+  font-size: clamp(2.5rem, 7vw, 4rem);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--cp-ambar);
+  font-variant-numeric: tabular-nums;
+}
+.cp-cap__serie-total {
+  font-size: 0.4em;
+  font-weight: 500;
+  color: var(--cp-frio2);
+  letter-spacing: 0;
+}
+.cp-cap__t {
+  margin: 0.2rem 0 0.75rem;
+  font-size: clamp(1.6rem, 3.8vw, 2.25rem);
+  font-weight: 600;
+  line-height: 1.12;
+}
+.cp-cap__entrada {
+  margin: 0;
+  font-size: 1.1875rem;
+  font-style: italic;
+  line-height: 1.5;
+  color: var(--cp-frio2);
+}
+
+/* ═══ Nivel 2/3 — Lectura esencial y profundización ═══ */
+.cp-cap__cuerpo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+  margin-top: clamp(1.75rem, 4vw, 2.5rem);
+}
+
+.cp-cap__lateral {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  min-width: 0;
+}
+
+.cp-rotulo {
+  display: inline-block;
+  margin: 0 0 0.6rem;
+  padding: 0.2rem 0.6rem;
+  border: 1px solid var(--cp-linea);
+  border-radius: 999px;
+  font-family: system-ui, sans-serif;
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--cp-frio2);
+}
+.cp-rotulo--int {
+  border-color: var(--cp-ambar);
+  color: var(--cp-ambar);
+}
+
+.cp-p {
+  margin: 0 0 1rem;
+  max-width: 62ch;
+  font-size: 1rem;
+  line-height: 1.65;
+}
+.cp-p:last-child {
+  margin-bottom: 0;
+}
+/* La idea central del capítulo (primer párrafo documentado): más tamaño y más aire, la voz que
+   se lee primero — el resto del cuerpo documentado sigue igual de accesible debajo. */
+.cp-p--lead {
+  margin-bottom: 1.25rem;
+  font-size: clamp(1.0625rem, 2vw, 1.25rem);
+  line-height: 1.55;
+  color: var(--cp-frio);
+}
+
+.cp-cita {
+  margin: 0;
+  padding: 0.25rem 0 0.25rem 1.1rem;
+  max-width: 44ch;
+  border-left: 2px solid var(--cp-ambar);
+}
+.cp-cap--b .cp-cita {
+  margin-left: auto;
+}
+.cp-cita p {
+  margin: 0 0 0.4rem;
+  font-size: 1.1875rem;
+  font-style: italic;
+  line-height: 1.5;
+}
+.cp-cita cite {
+  font-family: system-ui, sans-serif;
+  font-size: 0.8125rem;
+  font-style: normal;
+  color: var(--cp-frio2);
+}
+
+.cp-interp {
+  max-width: 62ch;
+  border: 1px solid var(--cp-linea);
+  border-radius: 0.5rem;
+  background: var(--cp-panel);
+}
+.cp-interp summary {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.85rem 1.1rem;
+  min-height: 44px;
+  font-family: system-ui, sans-serif;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--cp-frio);
+  cursor: pointer;
+  list-style: none;
+}
+.cp-interp summary::-webkit-details-marker {
+  display: none;
+}
+.cp-interp summary::after {
+  content: "+";
+  margin-left: auto;
+  font-size: 1.1rem;
+  color: var(--cp-ambar);
+}
+.cp-interp[open] summary::after {
+  content: "–";
+}
+@media (hover: hover) {
+  .cp-interp summary:hover {
+    background: rgb(224 164 88 / 0.06);
+  }
+}
+.cp-interp summary:focus-visible {
+  outline: 2px solid var(--cp-ambar);
+  outline-offset: -2px;
+}
+.cp-interp__cuerpo {
+  padding: 0 1.1rem 1.1rem;
+}
+
+/* Cierre del capítulo final: la interpretación como última palabra visible, a todo el ancho. */
+.cp-cierre {
+  max-width: 46rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--cp-linea);
+}
+.cp-cierre__texto {
+  font-size: clamp(1.1875rem, 2.4vw, 1.4rem);
+  font-style: italic;
+  line-height: 1.55;
+  color: var(--cp-frio);
+}
+
+.cp-fuentes {
+  margin: 1.25rem 0 0;
+  max-width: 62ch;
+  padding-top: 1rem;
+  border-top: 1px solid var(--cp-linea);
+  font-family: system-ui, sans-serif;
+}
+.cp-fuentes__k {
+  margin: 0 0 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--cp-frio2);
+}
+.cp-fuentes ul {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cp-fuentes a {
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--cp-frio);
+  text-decoration: underline;
+  text-decoration-color: var(--cp-linea);
+  text-underline-offset: 0.18rem;
+}
+.cp-fuentes a:hover,
+.cp-fuentes a:focus-visible {
+  color: var(--cp-ambar);
+  text-decoration-color: var(--cp-ambar);
+}
+
+/* Volver al índice: un ancla discreta al final de cada capítulo (menos el de cierre). */
+.cp-cap__volver {
+  display: flex;
+  width: fit-content;
+  align-items: center;
+  min-height: 44px;
+  margin-top: clamp(1.5rem, 4vw, 2.25rem);
+  font-family: system-ui, sans-serif;
+  font-size: 0.8125rem;
+  color: var(--cp-frio2);
+  text-decoration: none;
+}
+.cp-cap--b .cp-cap__volver {
+  margin-left: auto;
+}
+.cp-cap__volver:hover,
+.cp-cap__volver:focus-visible {
+  color: var(--cp-ambar);
+}
+
+/* ═══ Rejilla asimétrica desde pantalla ancha ═══
+   Dos columnas: el cuerpo documentado y, al lado, un único contenedor lateral (cita +
+   interpretación + fuentes) que apila su propio contenido con flex, sin pelear con el grid. */
+@media (min-width: 64rem) {
+  .cp-cap__cuerpo {
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    align-items: start;
+  }
+  /* grid-row: 1 explícito en ambos: sin él, el cursor de auto-colocación de Grid salta a una
+     fila nueva cada vez que la columna del siguiente elemento es menor que la del anterior
+     (el orden en el DOM es sección, luego lateral; en la variante «b» eso va de columna 2 a 1). */
+  .cp-cap__cuerpo > section {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .cp-cap__lateral {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .cp-cap--b .cp-cap__cuerpo {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+  }
+  .cp-cap--b .cp-cap__cuerpo > section {
+    grid-column: 2;
+  }
+  .cp-cap--b .cp-cap__lateral {
+    grid-column: 1;
+  }
+  /* Capítulo pleno (sin lateral): siempre al final, para ganar sobre la regla «b» anterior con
+     la misma especificidad. La sección vuelve a una sola columna a todo el ancho del capítulo. */
+  .cp-cap--pleno .cp-cap__cuerpo {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cp-cap--pleno .cp-cap__cuerpo > section {
+    grid-column: 1;
+  }
+  /* Capítulo de cierre: la última revelación se despide con la interpretación a la vista, a todo
+     el ancho, apilada debajo del cuerpo documentado — no como aside lateral, para que se sienta
+     como un cierre, no como una nota al margen. Después de las reglas anteriores en la cascada:
+     misma especificidad, necesita ganarles. */
+  .cp-cap--cierre .cp-cap__cuerpo {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cp-cap--cierre .cp-cap__cuerpo > section {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .cp-cap--cierre .cp-cap__lateral {
+    grid-column: 1;
+    grid-row: 2;
+    max-width: 46rem;
+  }
+}
+
+/* ═══ Móvil: motivo discreto, sin solapar texto ═══ */
+@media (max-width: 36rem) {
+  .cp-cap__motivo {
+    position: static;
+    width: 3rem;
+    height: 3rem;
+    margin-bottom: 0.5rem;
+    opacity: 0.3;
+  }
+  .cp-cap--b .cp-cap__revelacion {
+    margin-left: 0;
+    text-align: left;
+  }
+  .cp-cap--b .cp-cita,
+  .cp-cap--b .cp-cap__volver {
+    margin-left: 0;
+  }
+}
+
+/* ═══ Accesibilidad ═══ */
+.cp a:focus-visible,
+.cp summary:focus-visible {
+  outline: 2px solid var(--cp-ambar);
+  outline-offset: 2px;
+}
+
+/* Transición ligera al llegar a un capítulo por el índice o por URL: nunca bloquea el scroll
+   (ocurre tras el salto, no durante) y nunca retrasa la lectura (dura menos de un segundo). */
+@keyframes cp-revela {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.cp-cap:target .cp-cap__revelacion {
+  animation: cp-revela 0.7s ease both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cp-indice a {
+    transition: none;
+  }
+  .cp-cap:target .cp-cap__revelacion {
+    animation: none;
+  }
+}

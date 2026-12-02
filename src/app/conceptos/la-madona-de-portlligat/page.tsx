@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { Presencia } from "@/prototipos/madonna-presencia/Presencia";
+import { Explorar } from "@/prototipos/madonna-presencia/Explorar";
+import { Comprender } from "@/prototipos/madonna-presencia/Comprender";
 import "@/prototipos/madonna-presencia/presencia.css";
 
 export const metadata: Metadata = {
@@ -19,5 +21,11 @@ export const metadata: Metadata = {
 };
 
 export default function MadonaDePortlligatPage() {
-  return <Presencia />;
+  return (
+    <>
+      <Presencia />
+      <Explorar />
+      <Comprender />
+    </>
+  );
 }
