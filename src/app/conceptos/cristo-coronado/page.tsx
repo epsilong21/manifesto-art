@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ConceptHeader, KindTag } from "@/components/concepts/ConceptChrome";
-import { Cierre } from "@/components/corona/Cierre";
+import { Cierre, CierreHero } from "@/components/corona/Cierre";
 import { Explorador } from "@/components/corona/Explorador";
 import { CoronaPresion } from "@/components/corona/CoronaPresion";
 import {
@@ -35,7 +35,10 @@ export default function CristoCoronadoPage() {
       <ConceptHeader />
 
       <main>
-        {/* ── Descubrimiento: imagen, nombre, exploración y epilogo ── */}
+        {/* ── Portada: pintura con revelación de luz + ficha + epilogo ── */}
+        <CierreHero />
+
+        {/* ── La mirada revela: exploración interactiva ──────────────── */}
         <Explorador />
 
         {/* ── Puente narrativo ────────────────── */}
