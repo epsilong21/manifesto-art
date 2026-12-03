@@ -159,23 +159,111 @@ html.sp-bloqueado { overflow: hidden; }
 .sp-beat--fin { align-items: flex-start; padding-top: 32svh; padding-bottom: max(5.5rem, 8svh); min-height: 0; }
 .sp-beat--cierre { min-height: 70svh; padding: 0; }
 
-/* ── Pintura estática (tras el desvanecimiento final) ─────── */
-.sp-estatica {
+/* ── Explorador de zoom (tras el desvanecimiento final) ───── */
+.sp-zoom {
   position: relative;
   z-index: 2;
   background: var(--c-bg);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  padding: clamp(3rem, 8vw, 5rem) var(--sp-gutter);
+  padding: clamp(3rem, 7svh, 5rem) var(--sp-gutter) clamp(3rem, 7svh, 5rem);
 }
-.sp-estatica__img {
+.sp-zoom__escena {
+  display: grid;
+  gap: 2rem;
+  max-width: 60rem;
+  margin: 0 auto;
+}
+.sp-zoom__fig { margin: 0; }
+.sp-zoom__visor {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 1576 / 2000;
+  max-height: 70svh;
+  width: fit-content;
+  margin: 0 auto;
+  border-radius: 2px;
+}
+.sp-zoom__pintura {
   display: block;
-  width: auto;
-  height: auto;
-  max-width: min(70vw, 32rem);
-  max-height: 85svh;
-  object-fit: contain;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform-origin: 0 0;
+  transition: transform 0.55s cubic-bezier(0.4, 0, 0.2, 1);
+  will-change: transform;
+}
+.sp-zoom__marca {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  border: 1.5px solid var(--c-accent);
+  background: rgba(5, 5, 5, 0.6);
+  color: var(--c-accent);
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.2s;
+}
+.sp-zoom__marca:hover,
+.sp-zoom__marca:focus-visible {
+  background: rgba(217, 173, 94, 0.18);
+  transform: translate(-50%, -50%) scale(1.15);
+  outline: none;
+}
+.sp-zoom__retorno {
+  position: absolute;
+  bottom: 0.75rem;
+  right: 0.75rem;
+  padding: 0.4rem 0.8rem;
+  background: rgba(5, 5, 5, 0.75);
+  color: var(--c-accent);
+  border: 1px solid var(--c-accent);
+  border-radius: 2px;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+.sp-zoom__retorno:hover { background: rgba(217,173,94,0.12); }
+.sp-zoom__panel { display: flex; flex-direction: column; justify-content: center; gap: 1.25rem; }
+.sp-zoom__invita {
+  color: var(--c-muted);
+  font-size: 0.85rem;
+  font-style: italic;
+}
+.sp-zoom__texto { display: flex; flex-direction: column; gap: 0.75rem; }
+.sp-zoom__nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+.sp-zoom__accion {
+  padding: 0.4rem 0.9rem;
+  border: 1px solid var(--c-line);
+  border-radius: 2px;
+  background: transparent;
+  color: var(--c-muted);
+  font-size: 0.75rem;
+  cursor: pointer;
+  transition: border-color 0.2s, color 0.2s;
+}
+.sp-zoom__accion:hover { border-color: var(--c-accent); color: var(--c-accent); }
+.sp-zoom__accion--volver { margin-left: auto; }
+
+@media (min-aspect-ratio: 6/5) {
+  .sp-zoom__escena {
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+  }
+  .sp-zoom__visor {
+    max-height: 80svh;
+    width: auto;
+    margin: 0;
+  }
 }
 
 .sp-bloque {
