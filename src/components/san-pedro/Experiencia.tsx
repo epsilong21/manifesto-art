@@ -29,6 +29,44 @@ import {
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 const FRAME_MS = 1000 / 30;
 
+/* ── Zoom de cámara durante el scroll ───────────────────── */
+type Cam = { z: number; px: number; py: number };
+
+const ZOOM_KF: [number, Cam][] = [
+  [0.0, { z: 1.0, px: 0.50, py: 0.50 }],
+  [1.0, { z: 1.0, px: 0.50, py: 0.50 }],
+  [2.0, { z: 2.5, px: 0.64, py: 0.21 }], // rostro — primera negación
+  [3.0, { z: 2.0, px: 0.33, py: 0.52 }], // manto — segunda negación
+  [4.0, { z: 3.0, px: 0.64, py: 0.23 }], // rostro — tercera negación
+  [4.6, { z: 2.5, px: 0.50, py: 0.76 }], // mano con objeto
+  [5.0, { z: 1.0, px: 0.50, py: 0.50 }], // apertura — silencio
+  [5.5, { z: 1.0, px: 0.50, py: 0.50 }],
+  [6.3, { z: 2.5, px: 0.63, py: 0.21 }], // rostro — reaparición
+  [7.0, { z: 1.0, px: 0.50, py: 0.44 }], // plano general
+  [8.0, { z: 1.4, px: 0.55, py: 0.38 }], // lo que permanece
+  [9.0, { z: 1.0, px: 0.50, py: 0.50 }],
+  [10.0, { z: 1.0, px: 0.50, py: 0.50 }],
+];
+
+function zoomEn(u: number): Cam {
+  if (u <= ZOOM_KF[0][0]) return { ...ZOOM_KF[0][1] };
+  const ult = ZOOM_KF[ZOOM_KF.length - 1];
+  if (u >= ult[0]) return { ...ult[1] };
+  let i = 0;
+  while (i < ZOOM_KF.length - 2 && u > ZOOM_KF[i + 1][0]) i++;
+  const [u0, a] = ZOOM_KF[i];
+  const [u1, b] = ZOOM_KF[i + 1];
+  const t = ((u - u0) / (u1 - u0));
+  const s = t * t * (3 - 2 * t);
+  return { z: a.z + (b.z - a.z) * s, px: a.px + (b.px - a.px) * s, py: a.py + (b.py - a.py) * s };
+}
+
+function cameraRect(r: Rect, z: number, px: number, py: number): Rect {
+  const w = r.w * z;
+  const h = r.h * z;
+  return { x: r.x + r.w * (0.5 - px * z), y: r.y + r.h * (0.5 - py * z), w, h };
+}
+
 const srcset = SP_IMG.anchos
   .map((w) => `${BASE}${SP_IMG.base}-${w}.webp ${w}w`)
   .join(", ");
@@ -118,6 +156,7 @@ export function Experiencia() {
     let vhEstable = window.innerHeight;
     const pun: [number, number] = [0, 0];
     const punObj: [number, number] = [0, 0];
+    const cam: Cam = { z: 1, px: 0.5, py: 0.5 };
 
     const beats = () => Array.from(pista.querySelectorAll<HTMLElement>("[data-beat]"));
 
@@ -155,8 +194,10 @@ export function Experiencia() {
       lado = esLado(vw, vhEstable);
     };
 
-    const dibujar = (t: number) =>
-      pintar(st, actual, t, escalarRect(base, escalaDe(actual.escala, lado)), base, pun);
+    const dibujar = (t: number) => {
+      const sr = escalarRect(base, escalaDe(actual.escala, lado));
+      pintar(st, actual, t, cameraRect(sr, cam.z, cam.px, cam.py), base, pun);
+    };
 
     // Luz fija en el pico (u=1) durante la narrativa; solo el fade final (u>=8.5)
     // usa el estado real de la línea de tiempo.
@@ -166,8 +207,10 @@ export function Experiencia() {
       u < 1.0 ? estadoEn(u) : u < FADE_START ? estadoPico : estadoEn(u);
 
     const fijo = () => {
-      objetivo = estadoNarrativo(posicionU());
+      const u = posicionU();
+      objetivo = estadoNarrativo(u);
       Object.assign(actual, objetivo);
+      Object.assign(cam, zoomEn(u));
       st.cargada = 1;
       dibujar(0);
     };
@@ -181,7 +224,12 @@ export function Experiencia() {
       const dt = Math.min(0.1, (now - (ultimo || now - FRAME_MS)) / 1000);
       ultimo = now;
       if (!t0) t0 = now;
-      objetivo = estadoNarrativo(posicionU());
+      const u = posicionU();
+      objetivo = estadoNarrativo(u);
+      const co = zoomEn(u);
+      cam.z  += (co.z  - cam.z)  * Math.min(1, dt * 1.5);
+      cam.px += (co.px - cam.px) * Math.min(1, dt * 1.5);
+      cam.py += (co.py - cam.py) * Math.min(1, dt * 1.5);
       acercar(actual, objetivo, dt, 0.16);
       st.cargada = Math.min(1, st.cargada + dt * 0.7);
       pun[0] += (punObj[0] - pun[0]) * Math.min(1, dt * 3);
