@@ -336,7 +336,7 @@ html:has(.theme-bacon) { background: #090605; }
 .bc-neg__ay { margin: 0; flex-basis: 100%; font-size: 0.8125rem; line-height: 1.4; color: var(--c-muted); }
 @media (min-width: 56rem) {
   .bc-neg__escena { height: min(86svh, 56rem); max-height: none; margin-inline: max(var(--mf-gutter), calc((100% - 88rem) / 2)); border: 1px solid var(--c-line); }
-  .bc-neg__cab { padding-inline: max(var(--mf-gutter), calc((100% - 88rem) / 2)); }
+  .bc-neg__cab { padding-inline: max(var(--mf-gutter), calc((100% - 88rem) / 2)); max-width: none; }
   .bc-neg__mandos { padding-inline: max(var(--mf-gutter), calc((100% - 88rem) / 2)); }
 }
 @media (min-width: 40rem) and (max-height: 30rem) { .bc-neg__escena { height: calc(100svh - 1rem); } }
