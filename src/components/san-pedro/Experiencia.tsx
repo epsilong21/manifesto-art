@@ -34,17 +34,17 @@ type Cam = { z: number; px: number; py: number };
 /** Keyframes: u → {zoom, panX en la pintura 0-1, panY en la pintura 0-1} */
 const ZOOM_KF: [number, Cam][] = [
   [0.0, { z: 1.0,  px: 0.50, py: 0.50 }],
-  [1.0, { z: 1.0,  px: 0.50, py: 0.50 }],
-  [1.5, { z: 1.3,  px: 0.62, py: 0.22 }], // rostro — acercamiento inicial
-  [2.5, { z: 1.55, px: 0.64, py: 0.24 }], // rostro — primera negación
-  [3.0, { z: 1.4,  px: 0.30, py: 0.46 }], // manto y ropa
-  [4.0, { z: 1.6,  px: 0.64, py: 0.26 }], // rostro — tercera negación
-  [4.5, { z: 1.35, px: 0.50, py: 0.65 }], // mano con objeto
-  [5.0, { z: 1.0,  px: 0.50, py: 0.50 }], // plano general — silencio
-  [6.0, { z: 1.25, px: 0.60, py: 0.26 }], // rostro — reaparición de la luz
-  [7.0, { z: 1.0,  px: 0.50, py: 0.42 }], // plano general — contemplar
-  [8.0, { z: 1.1,  px: 0.54, py: 0.40 }], // levísimo zoom — lo que permanece
-  [9.0, { z: 1.0,  px: 0.50, py: 0.50 }], // atrás para la salida
+  [1.0, { z: 1.0,  px: 0.50, py: 0.50 }],  // plano general al llegar a La escena
+  [2.0, { z: 2.8,  px: 0.64, py: 0.21 }],  // primer plano del rostro — primera negación
+  [3.0, { z: 2.2,  px: 0.33, py: 0.52 }],  // detalle del manto — segunda negación
+  [4.0, { z: 3.5,  px: 0.64, py: 0.23 }],  // gran plano del rostro — tercera negación
+  [4.6, { z: 2.6,  px: 0.53, py: 0.70 }],  // mano con el objeto oscuro
+  [5.0, { z: 1.0,  px: 0.50, py: 0.50 }],  // apertura — silencio
+  [5.5, { z: 1.0,  px: 0.50, py: 0.50 }],  // quietud
+  [6.3, { z: 2.5,  px: 0.63, py: 0.22 }],  // rostro — reaparición de la luz
+  [7.0, { z: 1.0,  px: 0.50, py: 0.44 }],  // apertura — contemplar
+  [8.0, { z: 1.4,  px: 0.55, py: 0.38 }],  // zoom suave — lo que permanece
+  [9.0, { z: 1.0,  px: 0.50, py: 0.50 }],  // atrás para el desvanecimiento
   [10.0,{ z: 1.0,  px: 0.50, py: 0.50 }],
 ];
 
@@ -230,9 +230,9 @@ export function Experiencia() {
       const u = posicionU();
       objetivo = estadoNarrativo(u);
       const co = zoomEn(u);
-      cam.z  += (co.z  - cam.z)  * Math.min(1, dt * 2.5);
-      cam.px += (co.px - cam.px) * Math.min(1, dt * 2.5);
-      cam.py += (co.py - cam.py) * Math.min(1, dt * 2.5);
+      cam.z  += (co.z  - cam.z)  * Math.min(1, dt * 1.8);
+      cam.px += (co.px - cam.px) * Math.min(1, dt * 1.8);
+      cam.py += (co.py - cam.py) * Math.min(1, dt * 1.8);
       acercar(actual, objetivo, dt, 0.16);
       st.cargada = Math.min(1, st.cargada + dt * 0.7);
       pun[0] += (punObj[0] - pun[0]) * Math.min(1, dt * 3);
