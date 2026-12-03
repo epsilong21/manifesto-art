@@ -55,6 +55,10 @@ const K: [number, Estado][] = [
   [6.65, { luz: 0.35, sat: 0.2, sombra: 0.55, radio: 0.3, fx: CARA.x, fy: CARA.y, brasa: 0.5, calido: -0.2, ambiente: 0.2, tono: -0.55, escala: 0.95 }],
   [7.0, { luz: 1.0, sat: 0.9, sombra: 0.15, radio: 1.3, fx: CARA.x, fy: 0.2, brasa: 0.0, calido: -0.15, ambiente: 0.7, tono: -0.15, escala: 1.00 }],
   [7.65, { luz: 1.0, sat: 1.0, sombra: 0.05, radio: 1.65, fx: 0.58, fy: 0.34, brasa: 0.0, calido: 0.3, ambiente: 0.8, tono: 0.3, escala: 1.00 }],
+  // desvanecimiento final (beat de cierre, u=9-10)
+  [9.0,  { luz: 1.0, sat: 1.0, sombra: 0.05, radio: 1.65, fx: 0.58, fy: 0.34, brasa: 0.0, calido: 0.3, ambiente: 0.8, tono: 0.3, escala: 1.00 }],
+  [9.6,  { luz: 0.0, sat: 0.0, sombra: 1.0,  radio: 0.5,  fx: 0.55, fy: 0.36, brasa: 0.0, calido: 0.0, ambiente: 0.0, tono: 0.0, escala: 0.92 }],
+  [10.0, { luz: 0.0, sat: 0.0, sombra: 1.0,  radio: 0.5,  fx: 0.55, fy: 0.36, brasa: 0.0, calido: 0.0, ambiente: 0.0, tono: 0.0, escala: 0.92 }],
 ];
 
 const CLAVES = Object.keys(K[0][1]) as (keyof Estado)[];

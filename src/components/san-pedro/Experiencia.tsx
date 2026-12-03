@@ -27,6 +27,47 @@ import {
 
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 const FRAME_MS = 1000 / 30;
+
+/* ── Zoom de cámara ─────────────────────────────────────── */
+type Cam = { z: number; px: number; py: number };
+
+/** Keyframes: u → {zoom, panX en la pintura 0-1, panY en la pintura 0-1} */
+const ZOOM_KF: [number, Cam][] = [
+  [0.0, { z: 1.0,  px: 0.50, py: 0.50 }],
+  [1.0, { z: 1.0,  px: 0.50, py: 0.50 }],
+  [1.5, { z: 1.3,  px: 0.62, py: 0.22 }], // rostro — acercamiento inicial
+  [2.5, { z: 1.55, px: 0.64, py: 0.24 }], // rostro — primera negación
+  [3.0, { z: 1.4,  px: 0.30, py: 0.46 }], // manto y ropa
+  [4.0, { z: 1.6,  px: 0.64, py: 0.26 }], // rostro — tercera negación
+  [4.5, { z: 1.35, px: 0.50, py: 0.65 }], // mano con objeto
+  [5.0, { z: 1.0,  px: 0.50, py: 0.50 }], // plano general — silencio
+  [6.0, { z: 1.25, px: 0.60, py: 0.26 }], // rostro — reaparición de la luz
+  [7.0, { z: 1.0,  px: 0.50, py: 0.42 }], // plano general — contemplar
+  [8.0, { z: 1.1,  px: 0.54, py: 0.40 }], // levísimo zoom — lo que permanece
+  [9.0, { z: 1.0,  px: 0.50, py: 0.50 }], // atrás para la salida
+  [10.0,{ z: 1.0,  px: 0.50, py: 0.50 }],
+];
+
+function suaveCam(t: number) { return t * t * (3 - 2 * t); }
+
+function zoomEn(u: number): Cam {
+  if (u <= ZOOM_KF[0][0]) return { ...ZOOM_KF[0][1] };
+  const ult = ZOOM_KF[ZOOM_KF.length - 1];
+  if (u >= ult[0]) return { ...ult[1] };
+  let i = 0;
+  while (i < ZOOM_KF.length - 2 && u > ZOOM_KF[i + 1][0]) i++;
+  const [u0, a] = ZOOM_KF[i];
+  const [u1, b] = ZOOM_KF[i + 1];
+  const t = suaveCam((u - u0) / (u1 - u0));
+  return { z: a.z + (b.z - a.z) * t, px: a.px + (b.px - a.px) * t, py: a.py + (b.py - a.py) * t };
+}
+
+/** Escala el rectángulo de la pintura y lo desplaza para centrar (px,py) en el viewport. */
+function cameraRect(r: Rect, z: number, px: number, py: number): Rect {
+  const w = r.w * z;
+  const h = r.h * z;
+  return { x: r.x + r.w * (0.5 - px * z), y: r.y + r.h * (0.5 - py * z), w, h };
+}
 const srcset = SP_IMG.anchos
   .map((w) => `${BASE}${SP_IMG.base}-${w}.webp ${w}w`)
   .join(", ");
@@ -116,6 +157,7 @@ export function Experiencia() {
     let vhEstable = window.innerHeight;
     const pun: [number, number] = [0, 0];
     const punObj: [number, number] = [0, 0];
+    const cam: Cam = { z: 1, px: 0.5, py: 0.5 };
 
     const beats = () => Array.from(pista.querySelectorAll<HTMLElement>("[data-beat]"));
 
@@ -153,19 +195,25 @@ export function Experiencia() {
       lado = esLado(vw, vhEstable);
     };
 
-    const dibujar = (t: number) =>
-      pintar(st, actual, t, escalarRect(base, escalaDe(actual.escala, lado)), base, pun);
+    const dibujar = (t: number) => {
+      const sr = escalarRect(base, escalaDe(actual.escala, lado));
+      pintar(st, actual, t, cameraRect(sr, cam.z, cam.px, cam.py), base, pun);
+    };
 
-    // u=1.0 es el momento en que la pintura alcanza su mayor luminosidad (luz=1, escala=1).
-    // A partir de ahí el estado visual se fija en ese pico: solo desaparece por el clip-path
-    // natural de sp-escena cuando el usuario sale de la experiencia.
+    // Luz fija en el pico (u=1) durante la narrativa; solo el fade final (u>=8.5)
+    // usa el estado real de la línea de tiempo.
+    const FADE_START = 9.0;
     const estadoPico = estadoEn(1.0);
-    const estadoNarrativo = (u: number) => u >= 1.0 ? estadoPico : estadoEn(u);
+    const estadoNarrativo = (u: number): Estado =>
+      u < 1.0 ? estadoEn(u) : u < FADE_START ? estadoPico : estadoEn(u);
 
     const fijo = () => {
       // reduced-motion: un fotograma por cambio, sin interpolar
-      objetivo = estadoNarrativo(posicionU());
+      const u = posicionU();
+      objetivo = estadoNarrativo(u);
       Object.assign(actual, objetivo);
+      const co = zoomEn(u);
+      cam.z = co.z; cam.px = co.px; cam.py = co.py;
       st.cargada = 1;
       dibujar(0);
     };
@@ -179,7 +227,12 @@ export function Experiencia() {
       const dt = Math.min(0.1, (now - (ultimo || now - FRAME_MS)) / 1000);
       ultimo = now;
       if (!t0) t0 = now;
-      objetivo = estadoNarrativo(posicionU());
+      const u = posicionU();
+      objetivo = estadoNarrativo(u);
+      const co = zoomEn(u);
+      cam.z  += (co.z  - cam.z)  * Math.min(1, dt * 2.5);
+      cam.px += (co.px - cam.px) * Math.min(1, dt * 2.5);
+      cam.py += (co.py - cam.py) * Math.min(1, dt * 2.5);
       acercar(actual, objetivo, dt, 0.16);
       st.cargada = Math.min(1, st.cargada + dt * 0.7);
       pun[0] += (punObj[0] - pun[0]) * Math.min(1, dt * 3);
@@ -403,6 +456,21 @@ export function Experiencia() {
           <Contenido />
         </div>
       </div>
+      {/* Pintura completa, estática — aparece tras el desvanecimiento final */}
+      <section className="sp-estatica" aria-label="La pintura completa">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={src(1200)}
+          srcSet={srcset}
+          sizes="(min-width: 900px) 40vw, 90vw"
+          width={SP_IMG.width}
+          height={SP_IMG.height}
+          alt={SP_IMG.alt}
+          loading="lazy"
+          decoding="async"
+          className="sp-estatica__img"
+        />
+      </section>
       <LlavesPedro />
       {visor}
     </>
@@ -558,6 +626,9 @@ function Contenido() {
           </div>
         </div>
       </section>
+
+      {/* Beat de cierre: la pintura se desvanece antes de salir del canvas */}
+      <div className="sp-beat sp-beat--cierre" data-beat aria-hidden="true" />
     </>
   );
 }

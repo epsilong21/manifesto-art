@@ -157,6 +157,26 @@ html.sp-bloqueado { overflow: hidden; }
 .sp-beat--silencio { min-height: 58svh; }
 .sp-beat--contemplar { min-height: 35svh; padding: 0; }
 .sp-beat--fin { align-items: flex-start; padding-top: 32svh; padding-bottom: max(5.5rem, 8svh); min-height: 0; }
+.sp-beat--cierre { min-height: 70svh; padding: 0; }
+
+/* ── Pintura estática (tras el desvanecimiento final) ─────── */
+.sp-estatica {
+  position: relative;
+  z-index: 2;
+  background: var(--c-bg);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: clamp(3rem, 8vw, 5rem) var(--sp-gutter);
+}
+.sp-estatica__img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: min(70vw, 32rem);
+  max-height: 85svh;
+  object-fit: contain;
+}
 
 .sp-bloque {
   width: 100%;
