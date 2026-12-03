@@ -245,7 +245,6 @@ html:has(.theme-bacon) { background: #090605; }
 }
 .bc-paso-umbral__suelo {
   position: absolute; left: 0; right: 0; top: 82%; bottom: 0;
-  background: linear-gradient(rgb(0 0 0 / 0.3), rgb(0 0 0 / 0.6)); border-top: 1px solid rgb(214 196 168 / 0.14);
   opacity: clamp(0, calc((var(--p) - 0.35) * 2), 1);
 }
 /* La forma se hunde y se borra; su huella queda: el mismo contorno, pálido */
@@ -349,7 +348,7 @@ html:has(.theme-bacon) { background: #090605; }
     radial-gradient(ellipse 60% 70% at 50% 100%, rgb(214 140 72 / 0.3), rgb(110 60 32 / 0.12) 45%, transparent 75%),
     linear-gradient(#0a0706, #0e0a08 75%, #070504);
 }
-.bc-epi__suelo { position: absolute; left: 0; right: 0; top: 82%; bottom: 0; background: linear-gradient(rgb(0 0 0 / 0.3), rgb(0 0 0 / 0.62)); border-top: 1px solid rgb(214 196 168 / 0.1); }
+.bc-epi__suelo { position: absolute; left: 0; right: 0; top: 82%; bottom: 0; }
 /* Las membranas ya no están: quedan sus cables */
 .bc-epi__cables i { position: absolute; top: 0; width: 1px; background: linear-gradient(rgb(214 196 168 / 0.42), rgb(214 196 168 / 0.16)); }
 .bc-epi__cables i:nth-child(1) { left: calc(50% - min(9vw, 6rem)); height: 58%; }
@@ -421,10 +420,7 @@ html:has(.theme-bacon) { background: #090605; }
     linear-gradient(rgb(0 0 0 / 0.55), transparent 26%),
     radial-gradient(ellipse 90% 70% at 50% 100%, transparent 40%, rgb(0 0 0 / 0.42));
 }
-.bc-paso-umbral__suelo, .bc-epi__suelo {
-  background: linear-gradient(rgb(0 0 0 / 0.3), rgb(0 0 0 / 0.62));
-  position: absolute; overflow: hidden;
-}
+.bc-paso-umbral__suelo, .bc-epi__suelo { position: absolute; overflow: hidden; }
 /* El epílogo: la luz del suelo acompaña la desaparición (se apaga con la figura) */
 .bc-epi__fijo { --luz: calc(1 - clamp(0, (var(--p) - 0.55) * 1.6, 0.7)); }
 .bc-epi__fijo::after { opacity: calc(0.85 + (1 - var(--luz)) * 0.4); }
