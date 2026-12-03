@@ -75,6 +75,7 @@ html:has(.theme-bacon) { background: #090605; }
 .bc-inst { background: #040302; padding: clamp(2.5rem, 6vw, 4.5rem) 0 clamp(2rem, 4vw, 3rem); display: grid; gap: 1rem; }
 .bc-inst__cab { padding-inline: var(--mf-gutter); display: grid; gap: 0.45rem; }
 .bc-inst__h, .bc-neg__h { margin: 0; font-size: clamp(2.1rem, 1.2rem + 3.6vw, 3.8rem); line-height: 0.98; letter-spacing: -0.01em; text-wrap: balance; }
+.bc-neg__h { text-wrap: auto; max-width: 4.9em; }
 .bc-inst__escena { min-width: 0; }
 
 .bc-actos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.4rem; }

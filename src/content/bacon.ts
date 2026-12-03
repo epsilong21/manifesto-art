@@ -127,7 +127,7 @@ export const UMBRAL = {
 /** Instalación II. */
 export const NEGATIVO = {
   kicker: "Instalación II",
-  titulo: "El negativo del cuerpo",
+  titulo: "el negativo del cuerpo",
   linea: "Tres membranas cuelgan ante un muro. Ninguna contiene el cuerpo.",
   toque: "Arrastra los planos · mira el muro",
   ayuda: "Arrastra un plano a izquierda o derecha. Con teclado: elige plano (1, 2, 3 o ↑↓) y muévelo con ← →.",
