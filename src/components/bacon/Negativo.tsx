@@ -466,7 +466,7 @@ export function Negativo() {
     <section className="bc-neg" aria-labelledby="bc-neg-t" data-alineado={alineado ? "" : undefined}>
       <header className="bc-neg__cab">
         <p className="bc-kicker">{NEGATIVO.kicker}</p>
-        <h2 id="bc-neg-t" className="bc-neg__h">{NEGATIVO.titulo}</h2>
+        <h2 id="bc-neg-t" className="bc-neg__h">El negativo<br />del cuerpo</h2>
         <p className="bc-neg__linea">{NEGATIVO.linea}</p>
       </header>
       <div
