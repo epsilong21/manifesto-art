@@ -23,7 +23,7 @@ import { Instalacion, VISTA_INST0, ENCUADRE0, type InstalacionApi, type VistaIns
 import type { Cavidad } from "../madonna-retablo/retabloGL";
 import { ESTACIONES } from "../madonna-retablo/composicion";
 import { FICHAS, OBRA, resolverReproduccion, candidata, type Reproduccion } from "./reproduccion";
-import { REGISTRO, TIEMPOS, VARIANTE0, DUR_VUELTA, registrar, clavesRegreso, clavesVuelta, type Variante } from "./correspondencia";
+import { REGISTRO, TIEMPOS, VARIANTE0, DUR_VUELTA, registrar, clavesVuelta, type Variante } from "./correspondencia";
 import { cormorant } from "@/lib/fonts/cormorant";
 import { DERECHOS_DALI } from "@/content/elefantes";
 import { CONTACTO_LEGAL } from "@/content/aviso-legal";
@@ -218,24 +218,16 @@ export function Presencia() {
     if (faseRef.current !== "instalacion") return;
     limpiar();
     setOpciones(false);
-    medir();
-    const reg = regRef.current;
-    const variante = altRef.current;
-    setAnuncio("Regresas a la pintura: la cámara retrocede hasta que la composición coincide con la lámina.");
+    setAnuncio("Regresas a la pintura.");
     if (reducidoRef.current) {
-      apiRef.current?.encuadre(reg);
       setFase("encuentro");
       return;
     }
-    setBrilloActivo(true);
-    apiRef.current?.coreografia(clavesRegreso(reg, variante));
     setFase("volviendo");
     if (!detenerRef.current) {
-      const sust = TIEMPOS[variante].sust;
-      timer.current = window.setTimeout(() => { timer.current = 0; setFase("encuentro"); }, sust);
-      brilloTimerRef.current = window.setTimeout(() => { brilloTimerRef.current = 0; setBrilloActivo(false); }, sust + 500);
+      timer.current = window.setTimeout(() => { timer.current = 0; setFase("encuentro"); }, TIEMPOS[altRef.current].sust);
     }
-  }, [medir]);
+  }, []);
 
   const omitir = useCallback(() => {
     const f = faseRef.current;
