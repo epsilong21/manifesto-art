@@ -555,6 +555,7 @@ html.sp-bloqueado { overflow: hidden; }
   border-top: 1px solid var(--c-line);
 }
 .lp-unir-zona { margin: 0; padding: 0.4rem 1.1rem 1.1rem; text-align: center; }
+.lp-separar-zona { margin: 0; padding: 1.1rem 1.1rem 0.4rem; text-align: center; }
 .lp-vitrina:not(:has(.lp-unir-zona)) .lp-caption { padding-bottom: 1.1rem; }
 
 .lp-final {

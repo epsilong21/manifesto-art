@@ -135,6 +135,18 @@ export function LlavesPedro() {
     reiniciarRef.current?.();
   }, []);
 
+  const separar = useCallback(() => {
+    const st = estado.current;
+    setConvergencia(false);
+    setSeleccion(null);
+    if (st) {
+      st.selOroTgt = 0.15;
+      st.selPlataTgt = 0.15;
+      st.convergeTgt = 0;
+    }
+    reiniciarRef.current?.();
+  }, []);
+
   const caption = seleccion === "oro" ? LLAVES.oro : seleccion === "plata" ? LLAVES.plata : null;
 
   return (
@@ -196,6 +208,11 @@ export function LlavesPedro() {
 
         {convergencia && (
           <div className="lp-final" role="status">
+            <p className="lp-separar-zona">
+              <button type="button" className="sp-btn lp-separar" onClick={separar}>
+                Separar las llaves
+              </button>
+            </p>
             <p className="sp-p">{LLAVES.cordon}</p>
             <p className="sp-ojo">{LLAVES.convergenciaTitulo}</p>
             <span className="sp-tag sp-tag--int">Interpretación de MANIFESTO</span>
