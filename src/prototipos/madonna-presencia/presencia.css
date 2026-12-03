@@ -1134,14 +1134,14 @@
 .pr[data-fase="volviendo"] .pr-barra {
   animation: pr-entra calc(var(--pr-t-barras-dur) * 1ms) ease calc(var(--pr-t-barras) * 1ms) both;
 }
-/* Brillo glorioso: una oleada de luz cálida que sube al pico en ~570 ms (suficiente para cubrir el instante en que
-   la escena 3D cede paso a la sala), se sostiene un instante y luego se funde lentamente durante ~1.6 s,
-   revelando la pintura y la sala a través de la luz que se retira.
+/* Brillo glorioso: la luz emerge lentamente mientras el 3D aún se funde (~900 ms de solapamiento), alcanza su pico
+   en ~1200 ms —cuando la escena ya desapareció y la sala acaba de tomar el relevo— y luego se retira muy despacio
+   durante ~2.6 s, revelando la pintura y la sala a través de la luz que se va.
    mix-blend-mode: screen → la luz se suma sin opacar la pintura ni el fondo oscuro. */
 @keyframes pr-brillo-surge {
-  0%   { opacity: 0; }
-  26%  { opacity: 1; }
-  32%  { opacity: 1; }
+  0%   { opacity: 0; animation-timing-function: ease-in; }
+  32%  { opacity: 1; animation-timing-function: ease-out; }
+  38%  { opacity: 1; }
   100% { opacity: 0; }
 }
 .pr-brillo {
@@ -1158,7 +1158,7 @@
   opacity: 0;
 }
 .pr[data-brillo-activo="si"] .pr-brillo {
-  animation: pr-brillo-surge 2200ms ease 0ms both;
+  animation: pr-brillo-surge 3800ms linear 0ms both;
 }
 
 /* A1 y A2: la lámina aparece opaca (duración 0: corte, nunca translúcida). El contenedor escénico sale con ella (A1: en el

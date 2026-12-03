@@ -228,7 +228,7 @@ export function Presencia() {
     if (!detenerRef.current) {
       const sust = TIEMPOS[altRef.current].sust;
       timer.current = window.setTimeout(() => { timer.current = 0; setFase("encuentro"); }, sust);
-      brilloTimerRef.current = window.setTimeout(() => { brilloTimerRef.current = 0; setBrilloActivo(false); }, 2200);
+      brilloTimerRef.current = window.setTimeout(() => { brilloTimerRef.current = 0; setBrilloActivo(false); }, 3800);
     }
   }, []);
 
