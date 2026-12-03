@@ -493,9 +493,30 @@ html.sp-bloqueado { overflow: hidden; }
 }
 .lp-intro { color: var(--c-muted); }
 
+/* Contenedor de 3 columnas: imagen | llaves | imagen */
+.lp-con-laterales {
+  --lp-h: clamp(17rem, 70vw, 21rem);
+  display: grid;
+  grid-template-columns: 1fr;
+  width: 100%;
+}
+.lp-lateral {
+  display: none;
+  margin: 0;
+  overflow: hidden;
+  height: var(--lp-h);
+}
+.lp-lateral img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 15%;
+  display: block;
+  filter: brightness(0.72) saturate(0.8);
+}
+
 /* La vitrina reúne objeto y explicación en un solo marco: llaves, etiquetas y texto. */
 .lp-vitrina {
-  --lp-h: clamp(17rem, 70vw, 21rem);
   display: grid;
   border: 1px solid var(--c-line);
   background: #050505;
@@ -593,8 +614,15 @@ html.sp-bloqueado { overflow: hidden; }
 
 @media (min-width: 48rem) {
   .lp-bloque { max-width: 38rem; }
-  .lp-interactivo { max-width: 54rem; }
-  .lp-vitrina { --lp-h: clamp(22rem, 36vw, 28rem); }
+  .lp-interactivo { max-width: 72rem; }
+  .lp-con-laterales {
+    --lp-h: clamp(22rem, 36vw, 28rem);
+    grid-template-columns: 1fr minmax(0, 32rem) 1fr;
+    gap: clamp(0.5rem, 1.5vw, 1rem);
+    align-items: start;
+  }
+  .lp-lateral { display: block; }
+  .lp-vitrina { margin-top: 0; }
   .lp-final, .lp-mateo, .lp-fuentes { width: 100%; max-width: 38rem; margin-left: auto; margin-right: auto; }
 }
 

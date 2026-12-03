@@ -11,6 +11,7 @@ import {
   redimensionar,
 } from "./llavesGL";
 
+const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 const DPR_MOVIL = 1.25;
 const DPR_DESK = 1.5;
 const FPS_CAP = 30;
@@ -163,6 +164,11 @@ export function LlavesPedro() {
       </div>
 
       <div className="lp-interactivo">
+        <div className="lp-con-laterales">
+          <figure className="lp-lateral" aria-hidden="true">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={`${BASE}/san-pedro/sp-rubens.jpg`} alt="" loading="lazy" decoding="async" />
+          </figure>
         <div className="lp-vitrina" data-convergencia={convergencia ? "1" : undefined}>
           <div ref={caja} className="lp-escena">
             {!sinGL && <canvas ref={lienzo} className="lp-lienzo" aria-hidden="true" />}
@@ -205,6 +211,11 @@ export function LlavesPedro() {
             </p>
           )}
         </div>
+          <figure className="lp-lateral" aria-hidden="true">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={`${BASE}/san-pedro/sp-estatua.webp`} alt="" loading="lazy" decoding="async" />
+          </figure>
+        </div>{/* lp-con-laterales */}
 
         {convergencia && (
           <div className="lp-final" role="status">
