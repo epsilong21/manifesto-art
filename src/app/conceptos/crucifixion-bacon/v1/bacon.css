@@ -421,17 +421,10 @@ html:has(.theme-bacon) { background: #090605; }
     linear-gradient(rgb(0 0 0 / 0.55), transparent 26%),
     radial-gradient(ellipse 90% 70% at 50% 100%, transparent 40%, rgb(0 0 0 / 0.42));
 }
-/* losas del suelo (juntas que convergen) */
 .bc-paso-umbral__suelo, .bc-epi__suelo {
-  background:
-    repeating-linear-gradient(90deg, transparent 0 calc(11vw - 1px), rgb(0 0 0 / 0.3) calc(11vw - 1px) 11vw),
-    linear-gradient(rgb(0 0 0 / 0.3), rgb(0 0 0 / 0.62));
+  background: linear-gradient(rgb(0 0 0 / 0.3), rgb(0 0 0 / 0.62));
+  position: absolute; overflow: hidden;
 }
-.bc-paso-umbral__suelo::before, .bc-epi__suelo::before {
-  content: ""; position: absolute; inset: 0;
-  background: repeating-linear-gradient(rgb(0 0 0 / 0.34) 0 1px, transparent 1px 22%); opacity: 0.8;
-}
-.bc-paso-umbral__suelo, .bc-epi__suelo { position: absolute; overflow: hidden; }
 /* El epílogo: la luz del suelo acompaña la desaparición (se apaga con la figura) */
 .bc-epi__fijo { --luz: calc(1 - clamp(0, (var(--p) - 0.55) * 1.6, 0.7)); }
 .bc-epi__fijo::after { opacity: calc(0.85 + (1 - var(--luz)) * 0.4); }
