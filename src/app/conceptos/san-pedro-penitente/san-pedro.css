@@ -493,30 +493,9 @@ html.sp-bloqueado { overflow: hidden; }
 }
 .lp-intro { color: var(--c-muted); }
 
-/* Contenedor de 3 columnas: imagen | llaves | imagen */
-.lp-con-laterales {
-  --lp-h: clamp(17rem, 70vw, 21rem);
-  display: grid;
-  grid-template-columns: 1fr;
-  width: 100%;
-}
-.lp-lateral {
-  display: none;
-  margin: 0;
-  overflow: hidden;
-  height: var(--lp-h);
-}
-.lp-lateral img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center 15%;
-  display: block;
-  filter: brightness(0.72) saturate(0.8);
-}
-
 /* La vitrina reúne objeto y explicación en un solo marco: llaves, etiquetas y texto. */
 .lp-vitrina {
+  --lp-h: clamp(20rem, 85vw, 26rem);
   display: grid;
   border: 1px solid var(--c-line);
   background: #050505;
@@ -526,7 +505,11 @@ html.sp-bloqueado { overflow: hidden; }
   position: relative;
   height: var(--lp-h);
   overflow: hidden;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
 }
+.lp-escena[data-arrastrando] { cursor: grabbing; }
 .lp-lienzo { position: absolute; inset: 0; width: 100%; height: 100%; }
 .lp-llaves {
   position: absolute;
@@ -566,6 +549,36 @@ html.sp-bloqueado { overflow: hidden; }
 .lp-etiquetas span:first-child { left: calc(50% - var(--lp-h) * 0.52 * var(--lp-zoom, 1)); }
 .lp-etiquetas span:last-child { left: calc(50% + var(--lp-h) * 0.52 * var(--lp-zoom, 1)); }
 .lp-etiquetas span[data-activa="true"] { color: var(--c-accent); }
+
+/* Gloria: luz dorada que emerge cuando las llaves se unen */
+.lp-gloria {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background:
+    radial-gradient(ellipse 44% 44% at 50% 50%,
+      rgb(255 242 195 / 0.72) 0%,
+      rgb(255 210 110 / 0.45) 22%,
+      rgb(220 160 55 / 0.18) 52%,
+      transparent 74%),
+    radial-gradient(ellipse 72% 72% at 50% 50%,
+      rgb(255 185 65 / 0.1) 0%,
+      transparent 70%);
+  mix-blend-mode: screen;
+}
+@keyframes gloria-entrar {
+  from { opacity: 0; transform: scale(0.68); }
+  to   { opacity: 1; transform: scale(1); }
+}
+@keyframes gloria-latir {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.68; }
+}
+.lp-vitrina[data-convergencia="1"] .lp-gloria {
+  animation: gloria-entrar 1.6s cubic-bezier(0.22, 1, 0.36, 1) forwards,
+             gloria-latir   4s ease-in-out 1.6s infinite;
+}
 
 .lp-caption {
   min-height: 5.2rem;
@@ -614,15 +627,8 @@ html.sp-bloqueado { overflow: hidden; }
 
 @media (min-width: 48rem) {
   .lp-bloque { max-width: 38rem; }
-  .lp-interactivo { max-width: 72rem; }
-  .lp-con-laterales {
-    --lp-h: clamp(22rem, 36vw, 28rem);
-    grid-template-columns: 1fr minmax(0, 32rem) 1fr;
-    gap: clamp(0.5rem, 1.5vw, 1rem);
-    align-items: start;
-  }
-  .lp-lateral { display: block; }
-  .lp-vitrina { margin-top: 0; }
+  .lp-interactivo { max-width: 42rem; }
+  .lp-vitrina { --lp-h: clamp(26rem, 52vw, 38rem); margin-top: 0; }
   .lp-final, .lp-mateo, .lp-fuentes { width: 100%; max-width: 38rem; margin-left: auto; margin-right: auto; }
 }
 

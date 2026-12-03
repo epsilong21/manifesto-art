@@ -11,7 +11,6 @@ import {
   redimensionar,
 } from "./llavesGL";
 
-const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 const DPR_MOVIL = 1.25;
 const DPR_DESK = 1.5;
 const FPS_CAP = 30;
@@ -21,6 +20,13 @@ const LP_NOJS_CSS = ".lp-interactivo{display:none}.lp-noscript{display:block}";
 
 type Seleccion = "oro" | "plata" | null;
 
+type DragState = {
+  key: "oro" | "plata";
+  keyStartX: number;
+  keyOffset: number;
+  active: boolean;
+};
+
 export function LlavesPedro() {
   const caja = useRef<HTMLDivElement>(null);
   const lienzo = useRef<HTMLCanvasElement>(null);
@@ -29,6 +35,7 @@ export function LlavesPedro() {
   const reveladoRef = useRef(false);
   const lastPaint = useRef(0);
   const reiniciarRef = useRef<(() => void) | null>(null);
+  const dragRef = useRef<DragState | null>(null);
   const [sinGL, setSinGL] = useState(false);
   const [seleccion, setSeleccion] = useState<Seleccion>(null);
   const [visitado, setVisitado] = useState({ oro: false, plata: false });
@@ -54,7 +61,6 @@ export function LlavesPedro() {
 
     const medir = () => {
       redimensionar(s, el.clientWidth, el.clientHeight, dpr());
-      // mismo encogimiento que aplica el shader en escenas estrechas: las etiquetas siguen a las llaves
       const zoom = Math.min(1, el.clientWidth / Math.max(1, el.clientHeight) / 1.5);
       el.parentElement?.style.setProperty("--lp-zoom", zoom.toFixed(3));
     };
@@ -148,6 +154,76 @@ export function LlavesPedro() {
     reiniciarRef.current?.();
   }, []);
 
+  /* ── Drag para unir las llaves ── */
+  const onPointerDown = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
+    if (convergencia) return;
+    const el = caja.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const cx = rect.width / 2;
+    const zoom = Math.min(1, rect.width / Math.max(1, rect.height) / 1.5);
+    const keyOffset = rect.height * 0.52 * zoom;
+    if (keyOffset < 5) return;
+    const key: "oro" | "plata" = x < cx ? "oro" : "plata";
+    const keyStartX = cx + (key === "oro" ? -keyOffset : +keyOffset);
+    dragRef.current = { key, keyStartX, keyOffset, active: false };
+    el.setPointerCapture(e.pointerId);
+  }, [convergencia]);
+
+  const onPointerMove = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
+    const drag = dragRef.current;
+    if (!drag) return;
+    const el = caja.current;
+    const st = estado.current;
+    if (!el || !st) return;
+
+    const rect = el.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const dx = x - drag.keyStartX;
+    const movedTowardCenter = drag.key === "oro" ? dx : -dx;
+
+    if (!drag.active && movedTowardCenter > 8) {
+      drag.active = true;
+      el.setAttribute("data-arrastrando", "1");
+      setVisitado((v) => ({ ...v, [drag.key]: true }));
+      const st2 = estado.current;
+      if (st2) {
+        st2.selOroTgt = drag.key === "oro" ? 1 : 0.15;
+        st2.selPlataTgt = drag.key === "plata" ? 1 : 0.15;
+      }
+      reiniciarRef.current?.();
+    }
+
+    if (!drag.active) return;
+
+    const progress = Math.max(0, Math.min(1, movedTowardCenter / drag.keyOffset));
+    st.convergeTgt = progress;
+    reiniciarRef.current?.();
+  }, []);
+
+  const finalizarDrag = useCallback(() => {
+    const drag = dragRef.current;
+    dragRef.current = null;
+    caja.current?.removeAttribute("data-arrastrando");
+    if (!drag?.active) return;
+    const st = estado.current;
+    if (!st) return;
+    if (st.convergeTgt >= 0.88) {
+      unir();
+    } else {
+      st.convergeTgt = 0;
+      setSeleccion(null);
+      if (st) { st.selOroTgt = 0.15; st.selPlataTgt = 0.15; }
+      reiniciarRef.current?.();
+    }
+  }, [unir]);
+
+  /* Suprime el click del botón interior cuando fue un drag real */
+  const onClickCapture = useCallback((e: React.MouseEvent) => {
+    if (dragRef.current?.active) e.stopPropagation();
+  }, []);
+
   const caption = seleccion === "oro" ? LLAVES.oro : seleccion === "plata" ? LLAVES.plata : null;
 
   return (
@@ -164,13 +240,16 @@ export function LlavesPedro() {
       </div>
 
       <div className="lp-interactivo">
-        <div className="lp-con-laterales">
-          <figure className="lp-lateral" aria-hidden="true">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={`${BASE}/san-pedro/sp-rubens.jpg`} alt="" loading="lazy" decoding="async" />
-          </figure>
         <div className="lp-vitrina" data-convergencia={convergencia ? "1" : undefined}>
-          <div ref={caja} className="lp-escena">
+          <div
+            ref={caja}
+            className="lp-escena"
+            onPointerDown={onPointerDown}
+            onPointerMove={onPointerMove}
+            onPointerUp={finalizarDrag}
+            onPointerCancel={finalizarDrag}
+            onClickCapture={onClickCapture}
+          >
             {!sinGL && <canvas ref={lienzo} className="lp-lienzo" aria-hidden="true" />}
             <div className="lp-llaves">
               <button
@@ -192,6 +271,7 @@ export function LlavesPedro() {
               <span data-activa={seleccion === "oro"}>Oro</span>
               <span data-activa={seleccion === "plata"}>Plata</span>
             </div>
+            <div className="lp-gloria" aria-hidden="true" />
           </div>
 
           <div className="lp-caption" role="status" aria-live="polite">
@@ -211,11 +291,6 @@ export function LlavesPedro() {
             </p>
           )}
         </div>
-          <figure className="lp-lateral" aria-hidden="true">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={`${BASE}/san-pedro/sp-estatua.webp`} alt="" loading="lazy" decoding="async" />
-          </figure>
-        </div>{/* lp-con-laterales */}
 
         {convergencia && (
           <div className="lp-final" role="status">
