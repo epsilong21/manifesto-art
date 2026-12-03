@@ -491,7 +491,7 @@ html.sp-bloqueado { overflow: hidden; }
   gap: 0.9rem;
 }
 .lp-bloque { max-width: 34rem; }
-.lp-interactivo { max-width: 56rem; }
+.lp-interactivo { max-width: 56rem; margin-top: clamp(1.8rem, 4vw, 3rem); }
 .lp-intro { color: var(--c-muted); }
 
 /* La vitrina reúne objeto y explicación en un solo marco: llaves, etiquetas y texto. */
