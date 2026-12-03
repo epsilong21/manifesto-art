@@ -63,7 +63,7 @@ export const TIEMPOS: Record<Variante, Tiempos> = {
   a: { camara: 1100, fundido: 0, fundidoDur: 0, sust: 1500, sustDur: 1100, barras: 3200, barrasDur: 800, total: 4300 },
   a1: { camara: 1000, fundido: 1300, fundidoDur: 0, sust: 1300, sustDur: 0, barras: 2100, barrasDur: 700, total: 2900 },
   a2: { camara: 1000, fundido: 1300, fundidoDur: 350, sust: 1800, sustDur: 0, barras: 2600, barrasDur: 700, total: 3400 },
-  r1: { camara: 1000, fundido: 0, fundidoDur: 450, sust: 550, sustDur: 0, barras: 2100, barrasDur: 600, total: 650 },
+  r1: { camara: 1000, fundido: 0, fundidoDur: 600, sust: 600, sustDur: 0, barras: 2100, barrasDur: 600, total: 700 },
   r2: { camara: 1000, fundido: 1200, fundidoDur: 300, sust: 1500, sustDur: 0, barras: 2200, barrasDur: 600, total: 2900 },
 };
 

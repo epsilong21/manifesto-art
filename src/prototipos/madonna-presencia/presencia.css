@@ -1134,12 +1134,14 @@
 .pr[data-fase="volviendo"] .pr-barra {
   animation: pr-entra calc(var(--pr-t-barras-dur) * 1ms) ease calc(var(--pr-t-barras) * 1ms) both;
 }
-/* Brillo de bienvenida: un pulso de luz cálida que coincide con la aparición de la lámina y se desvanece.
-   Arranca 210 ms antes de --pr-t-sust, alcanza el pico justo cuando la pintura entra, y se apaga en ~500 ms.
-   mix-blend-mode: screen → la luz se suma sin tapar la pintura ni el fondo oscuro. */
+/* Brillo glorioso: una oleada de luz cálida que sube al pico en ~570 ms (suficiente para cubrir el instante en que
+   la escena 3D cede paso a la sala), se sostiene un instante y luego se funde lentamente durante ~1.6 s,
+   revelando la pintura y la sala a través de la luz que se retira.
+   mix-blend-mode: screen → la luz se suma sin opacar la pintura ni el fondo oscuro. */
 @keyframes pr-brillo-surge {
   0%   { opacity: 0; }
-  30%  { opacity: 1; }
+  26%  { opacity: 1; }
+  32%  { opacity: 1; }
   100% { opacity: 0; }
 }
 .pr-brillo {
@@ -1148,14 +1150,15 @@
   z-index: 30;
   pointer-events: none;
   mix-blend-mode: screen;
-  background: radial-gradient(ellipse 55% 65% at 50% 50%,
-    rgb(255 250 235 / 0.88) 0%,
-    rgb(224 164 88 / 0.38) 42%,
-    transparent 70%);
+  background: radial-gradient(ellipse 76% 85% at 50% 50%,
+    rgb(255 252 240 / 0.98) 0%,
+    rgb(255 228 155 / 0.72) 30%,
+    rgb(224 164 88 / 0.38) 56%,
+    transparent 76%);
   opacity: 0;
 }
 .pr[data-brillo-activo="si"] .pr-brillo {
-  animation: pr-brillo-surge 700ms ease calc(var(--pr-t-sust) * 1ms - 210ms) both;
+  animation: pr-brillo-surge 2200ms ease 0ms both;
 }
 
 /* A1 y A2: la lámina aparece opaca (duración 0: corte, nunca translúcida). El contenedor escénico sale con ella (A1: en el

@@ -223,9 +223,12 @@ export function Presencia() {
       setFase("encuentro");
       return;
     }
+    setBrilloActivo(true);
     setFase("volviendo");
     if (!detenerRef.current) {
-      timer.current = window.setTimeout(() => { timer.current = 0; setFase("encuentro"); }, TIEMPOS[altRef.current].sust);
+      const sust = TIEMPOS[altRef.current].sust;
+      timer.current = window.setTimeout(() => { timer.current = 0; setFase("encuentro"); }, sust);
+      brilloTimerRef.current = window.setTimeout(() => { brilloTimerRef.current = 0; setBrilloActivo(false); }, 2200);
     }
   }, []);
 
