@@ -31,6 +31,8 @@ uniform float u_luz, u_sat, u_sombra, u_radio, u_brasa, u_calido, u_amb, u_tono;
 uniform float u_cargada, u_reducido;
 uniform vec2 u_foco;
 uniform vec2 u_pun;
+uniform vec2 u_zoom_center;
+uniform float u_zoom;
 
 float h(vec2 p) {
   vec3 p3 = fract(vec3(p.xyx) * 0.1031);
@@ -50,15 +52,20 @@ float fbm(vec2 p) {
 
 void main() {
   vec2 fc = vec2(gl_FragCoord.x, u_res.y - gl_FragCoord.y);
-  vec2 p = (fc - u_rect.xy) / u_rect.zw;
+  // p_n: posición en [0,1] dentro del rect natural de la pintura
+  vec2 p_n = (fc - u_rect.xy) / u_rect.zw;
   float asp = u_rect.z / u_rect.w;
   float t = u_reducido > 0.5 ? 0.0 : u_t;
   vec3 col = vec3(0.0);
-  float visP = 0.0;   // cuánto de la pintura se ve en este punto (para no cubrirla con el ambiente)
+  float visP = 0.0;
+
+  // p: UV en la textura con zoom aplicado (u_zoom_center = focal, u_zoom = factor)
+  vec2 p = u_zoom_center + (p_n - 0.5) / u_zoom;
 
   // ── Pintura ────────────────────────────────────────────
-  float borde = smoothstep(0.0, 0.035, p.x) * smoothstep(0.0, 0.035, 1.0 - p.x)
-              * smoothstep(0.0, 0.025, p.y) * smoothstep(0.0, 0.025, 1.0 - p.y);
+  // El borde usa p_n (rect natural) para no desbordarse
+  float borde = smoothstep(0.0, 0.035, p_n.x) * smoothstep(0.0, 0.035, 1.0 - p_n.x)
+              * smoothstep(0.0, 0.025, p_n.y) * smoothstep(0.0, 0.025, 1.0 - p_n.y);
   if (borde > 0.0 && u_luz > 0.001) {
     vec3 tex = texture(u_tex, clamp(p, 0.0, 1.0)).rgb;
     float lum = dot(tex, vec3(0.2126, 0.7152, 0.0722));
@@ -66,7 +73,7 @@ void main() {
     // Relieve pictórico: el gradiente de luminancia hace de normal aproximada,
     // para que la luz rasante module la pincelada en vez de posarse como un
     // cristal plano encima de la imagen.
-    vec2 px = 1.5 / u_rect.zw;
+    vec2 px = 1.5 / (u_rect.zw * u_zoom);
     float lumX = dot(texture(u_tex, clamp(p + vec2(px.x, 0.0), 0.0, 1.0)).rgb, vec3(0.2126, 0.7152, 0.0722));
     float lumY = dot(texture(u_tex, clamp(p + vec2(0.0, px.y), 0.0, 1.0)).rgb, vec3(0.2126, 0.7152, 0.0722));
     vec2 relieve = vec2(lum - lumX, lum - lumY);
@@ -207,6 +214,7 @@ void main() {
 const UNIFORMS = [
   "u_tex", "u_res", "u_rect", "u_ref", "u_t", "u_luz", "u_sat", "u_sombra", "u_radio",
   "u_brasa", "u_calido", "u_amb", "u_tono", "u_cargada", "u_reducido", "u_foco", "u_pun",
+  "u_zoom_center", "u_zoom",
 ] as const;
 
 export type NegacionState = {
@@ -310,6 +318,9 @@ export function pintar(
   rect: Rect,
   ref: Rect,
   puntero: [number, number],
+  zoomCx = 0.5,
+  zoomCy = 0.5,
+  zoom = 1.0,
 ) {
   if (s.destruido) return;
   const { gl, loc } = s;
@@ -332,6 +343,8 @@ export function pintar(
   gl.uniform1f(loc.u_reducido, s.reducido ? 1 : 0);
   gl.uniform2f(loc.u_foco, e.fx, e.fy);
   gl.uniform2f(loc.u_pun, puntero[0], puntero[1]);
+  gl.uniform2f(loc.u_zoom_center, zoomCx, zoomCy);
+  gl.uniform1f(loc.u_zoom, zoom);
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 }
 

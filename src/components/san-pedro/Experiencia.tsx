@@ -61,12 +61,6 @@ function zoomEn(u: number): Cam {
   return { z: a.z + (b.z - a.z) * s, px: a.px + (b.px - a.px) * s, py: a.py + (b.py - a.py) * s };
 }
 
-function cameraRect(r: Rect, z: number, px: number, py: number): Rect {
-  const w = r.w * z;
-  const h = r.h * z;
-  return { x: r.x + r.w * (0.5 - px * z), y: r.y + r.h * (0.5 - py * z), w, h };
-}
-
 const srcset = SP_IMG.anchos
   .map((w) => `${BASE}${SP_IMG.base}-${w}.webp ${w}w`)
   .join(", ");
@@ -196,7 +190,7 @@ export function Experiencia() {
 
     const dibujar = (t: number) => {
       const sr = escalarRect(base, escalaDe(actual.escala, lado));
-      pintar(st, actual, t, cameraRect(sr, cam.z, cam.px, cam.py), base, pun);
+      pintar(st, actual, t, sr, base, pun, cam.px, cam.py, cam.z);
     };
 
     // Luz fija en el pico (u=1) durante la narrativa; solo el fade final (u>=8.5)
