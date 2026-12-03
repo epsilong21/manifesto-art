@@ -486,11 +486,12 @@ html.sp-bloqueado { overflow: hidden; }
 }
 .lp-bloque, .lp-interactivo {
   width: 100%;
-  max-width: 34rem;
   margin: 0 auto;
   display: grid;
   gap: 0.9rem;
 }
+.lp-bloque { max-width: 34rem; }
+.lp-interactivo { max-width: 56rem; }
 .lp-intro { color: var(--c-muted); }
 
 /* La vitrina reúne objeto y explicación en un solo marco: llaves, etiquetas y texto. */
@@ -627,8 +628,8 @@ html.sp-bloqueado { overflow: hidden; }
 
 @media (min-width: 48rem) {
   .lp-bloque { max-width: 38rem; }
-  .lp-interactivo { max-width: 42rem; }
-  .lp-vitrina { --lp-h: clamp(26rem, 52vw, 38rem); margin-top: 0; }
+  .lp-interactivo { max-width: 100%; }
+  .lp-vitrina { --lp-h: clamp(26rem, 42vw, 38rem); margin-top: 0; }
   .lp-final, .lp-mateo, .lp-fuentes { width: 100%; max-width: 38rem; margin-left: auto; margin-right: auto; }
 }
 

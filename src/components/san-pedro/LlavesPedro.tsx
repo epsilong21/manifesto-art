@@ -25,6 +25,7 @@ type DragState = {
   keyStartX: number;
   keyOffset: number;
   active: boolean;
+  mode: "unir" | "separar";
 };
 
 export function LlavesPedro() {
@@ -154,9 +155,8 @@ export function LlavesPedro() {
     reiniciarRef.current?.();
   }, []);
 
-  /* ── Drag para unir las llaves ── */
+  /* ── Drag para unir o separar las llaves ── */
   const onPointerDown = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
-    if (convergencia) return;
     const el = caja.current;
     if (!el) return;
     const rect = el.getBoundingClientRect();
@@ -166,8 +166,15 @@ export function LlavesPedro() {
     const keyOffset = rect.height * 0.52 * zoom;
     if (keyOffset < 5) return;
     const key: "oro" | "plata" = x < cx ? "oro" : "plata";
-    const keyStartX = cx + (key === "oro" ? -keyOffset : +keyOffset);
-    dragRef.current = { key, keyStartX, keyOffset, active: false };
+
+    if (convergencia) {
+      // Desde el centro, arrastra hacia afuera para separar
+      dragRef.current = { key, keyStartX: cx, keyOffset, active: false, mode: "separar" };
+    } else {
+      // Desde la posición de la llave, arrastra hacia el centro para unir
+      const keyStartX = cx + (key === "oro" ? -keyOffset : +keyOffset);
+      dragRef.current = { key, keyStartX, keyOffset, active: false, mode: "unir" };
+    }
     el.setPointerCapture(e.pointerId);
   }, [convergencia]);
 
@@ -181,24 +188,33 @@ export function LlavesPedro() {
     const rect = el.getBoundingClientRect();
     const x = e.clientX - rect.left;
     const dx = x - drag.keyStartX;
-    const movedTowardCenter = drag.key === "oro" ? dx : -dx;
 
-    if (!drag.active && movedTowardCenter > 8) {
-      drag.active = true;
-      el.setAttribute("data-arrastrando", "1");
-      setVisitado((v) => ({ ...v, [drag.key]: true }));
-      const st2 = estado.current;
-      if (st2) {
-        st2.selOroTgt = drag.key === "oro" ? 1 : 0.15;
-        st2.selPlataTgt = drag.key === "plata" ? 1 : 0.15;
+    if (drag.mode === "unir") {
+      const movedTowardCenter = drag.key === "oro" ? dx : -dx;
+      if (!drag.active && movedTowardCenter > 8) {
+        drag.active = true;
+        el.setAttribute("data-arrastrando", "1");
+        setVisitado((v) => ({ ...v, [drag.key]: true }));
+        const st2 = estado.current;
+        if (st2) {
+          st2.selOroTgt = drag.key === "oro" ? 1 : 0.15;
+          st2.selPlataTgt = drag.key === "plata" ? 1 : 0.15;
+        }
+        reiniciarRef.current?.();
       }
-      reiniciarRef.current?.();
+      if (!drag.active) return;
+      st.convergeTgt = Math.max(0, Math.min(1, movedTowardCenter / drag.keyOffset));
+    } else {
+      // separar: desde el centro hacia afuera
+      const movedAway = drag.key === "oro" ? -dx : dx;
+      if (!drag.active && movedAway > 8) {
+        drag.active = true;
+        el.setAttribute("data-arrastrando", "1");
+        reiniciarRef.current?.();
+      }
+      if (!drag.active) return;
+      st.convergeTgt = Math.max(0, Math.min(1, 1 - movedAway / drag.keyOffset));
     }
-
-    if (!drag.active) return;
-
-    const progress = Math.max(0, Math.min(1, movedTowardCenter / drag.keyOffset));
-    st.convergeTgt = progress;
     reiniciarRef.current?.();
   }, []);
 
@@ -209,15 +225,26 @@ export function LlavesPedro() {
     if (!drag?.active) return;
     const st = estado.current;
     if (!st) return;
-    if (st.convergeTgt >= 0.88) {
-      unir();
+
+    if (drag.mode === "unir") {
+      if (st.convergeTgt >= 0.88) {
+        unir();
+      } else {
+        st.convergeTgt = 0;
+        setSeleccion(null);
+        st.selOroTgt = 0.15;
+        st.selPlataTgt = 0.15;
+        reiniciarRef.current?.();
+      }
     } else {
-      st.convergeTgt = 0;
-      setSeleccion(null);
-      if (st) { st.selOroTgt = 0.15; st.selPlataTgt = 0.15; }
-      reiniciarRef.current?.();
+      if (st.convergeTgt <= 0.12) {
+        separar();
+      } else {
+        st.convergeTgt = 1;
+        reiniciarRef.current?.();
+      }
     }
-  }, [unir]);
+  }, [unir, separar]);
 
   /* Suprime el click del botón interior cuando fue un drag real */
   const onClickCapture = useCallback((e: React.MouseEvent) => {
