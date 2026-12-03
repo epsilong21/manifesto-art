@@ -38,7 +38,7 @@ const ZOOM_KF: [number, Cam][] = [
   [2.0, { z: 2.5, px: 0.64, py: 0.21 }], // rostro — primera negación
   [3.0, { z: 2.0, px: 0.33, py: 0.52 }], // manto — segunda negación
   [4.0, { z: 3.0, px: 0.64, py: 0.23 }], // rostro — tercera negación
-  [4.6, { z: 4.5, px: 0.52, py: 0.78 }], // llave en la mano
+  [4.6, { z: 4.0, px: 0.45, py: 0.83 }], // llave en la mano
   [5.0, { z: 1.0, px: 0.50, py: 0.50 }], // apertura — silencio
   [5.5, { z: 1.0, px: 0.50, py: 0.50 }],
   [6.3, { z: 2.5, px: 0.63, py: 0.21 }], // rostro — reaparición

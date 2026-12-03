@@ -39,9 +39,9 @@ const FOCOS: Foco[] = [
       "Pedro apoya la cabeza en esta mano. El gesto concentra el peso de lo que acaba de decir.",
   },
   {
-    s: 5.5,
-    px: 52,
-    py: 78,
+    s: 4.5,
+    px: 45,
+    py: 83,
     mx: 44,
     my: 76,
     titulo: "La llave",
