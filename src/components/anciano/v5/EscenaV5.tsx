@@ -621,6 +621,34 @@ export function EscenaV5() {
     presRaf.current = requestAnimationFrame(paso);
   }, [comenzar, paso, cambiarPres, geoScroll]);
 
+  /** Salta a la fracción f (0–1) de la presentación desde un clic o arrastre sobre la barra de progreso */
+  const buscarEnBarra = useCallback((clientX: number) => {
+    const el = presBarra.current;
+    if (!el) return;
+    const g = guion.current ?? crearGuion();
+    guion.current = g;
+    const rect = el.getBoundingClientRect();
+    const f = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+    const t = tEn(g, f);
+    if (presRef.current === "reproduciendo" || presRef.current === "finalizado") {
+      cancelarPres();
+      relojMarca.current = 0;
+      cambiarPres("pausado");
+    }
+    presT.current = t;
+    progreso.current = f;
+    objetivo.current = f;
+    el.style.setProperty("--pp", f.toFixed(4));
+    presSeg.current = -1;
+    if (presTr.current) presTr.current.textContent = fmt(t);
+    if (presRest.current) presRest.current.textContent = `−${fmt(g.total - t)}`;
+    const { tr, local } = trLocal(f, limite.current);
+    aplicarControles(controlesEn(tr - 1 + local), true);
+    geoScroll();
+    sincScroll(f);
+    dibujar(f);
+  }, [aplicarControles, cancelarPres, cambiarPres, dibujar, geoScroll, sincScroll]);
+
   /** Cinematográfico → exploración: se detiene el reloj, el punto narrativo actual pasa a ser el scroll (una sola fuente de verdad) y los mandos muestran su valor real */
   const salir = useCallback(() => {
     cancelarPres();
@@ -850,7 +878,13 @@ export function EscenaV5() {
                 </svg>
               </button>
               <span ref={presTr} className="v5-player__t" aria-hidden="true">0:00</span>
-              <span ref={presBarra} className="v5-cine-prog" aria-hidden="true" />
+              <span
+                ref={presBarra}
+                className="v5-cine-prog"
+                aria-hidden="true"
+                onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); buscarEnBarra(e.clientX); }}
+                onPointerMove={(e) => { if (e.buttons > 0) buscarEnBarra(e.clientX); }}
+              />
               <span ref={presRest} className="v5-player__t" aria-hidden="true">−1:00</span>
               <button type="button" className="v5-player__b" aria-label={`Velocidad ${String(vel).replace(".", ",")} por. Cambiar velocidad`} onClick={ciclarVel}>{String(vel).replace(".", ",")}×</button>
               <button type="button" className="v5-player__b v5-cine-salir" aria-label="Salir de la presentación y explorar la obra" onClick={salir}>Explorar</button>
