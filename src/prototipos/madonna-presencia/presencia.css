@@ -893,11 +893,7 @@
   opacity: 0;
   transition: opacity 1.2s ease;
 }
-/* En la revelación el encuadre se cierra suavemente sobre el centro vacío */
-.pr[data-fase="instalacion"][data-alineado="si"] .pr-vela--borde {
-  opacity: 0.6;
-  transition: opacity 2.4s ease 0.4s;
-}
+/* En la revelación el encuadre permanece abierto: sin velo de borde */
 
 /* — HUD — */
 .pr-hud {
