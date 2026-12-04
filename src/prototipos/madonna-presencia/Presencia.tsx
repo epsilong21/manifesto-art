@@ -290,7 +290,7 @@ export function Presencia() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!revela || reducido) return;
-    const id = window.setTimeout(salir, 100);
+    const id = window.setTimeout(salir, 350);
     return () => window.clearTimeout(id);
   }, [revela, reducido]); // salir es estable (useCallback)
 

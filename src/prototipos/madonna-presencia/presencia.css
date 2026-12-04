@@ -893,7 +893,11 @@
   opacity: 0;
   transition: opacity 1.2s ease;
 }
-/* En la revelación el encuadre permanece abierto: sin velo de borde */
+/* En la revelación: velo total cubre la escena para un corte limpio a la pintura */
+.pr[data-fase="instalacion"][data-alineado="si"] .pr-vela--total {
+  opacity: 1;
+  transition: opacity 350ms ease;
+}
 
 /* — HUD — */
 .pr-hud {
