@@ -1184,6 +1184,12 @@
 .pr[data-fase="volviendo"][data-alt="r1"] .pr-inst {
   animation: pr-inst-ilumina 4500ms linear -2500ms both;
 }
+/* r1 · fase 3 — el encuentro arranca antes de que el brillo llegue a cero: la pintura emerge a través de la luz que se va.
+   data-brillo-activo="si" dura ~600 ms; después pr-inst vuelve a visibility:hidden por defecto. */
+.pr[data-fase="encuentro"][data-brillo-activo="si"] .pr-inst {
+  visibility: visible;
+  animation: pr-inst-ilumina 4500ms linear calc(-2500ms - var(--pr-t-sust) * 1ms) both;
+}
 
 /* r2 · «continuidad espacial»: el 3D ajusta su exposición y saturación para parecerse a la pintura antes del corte.
    Una sola animación combinada (pr-iguala) maneja filter + opacity en tres fases:
