@@ -425,8 +425,7 @@ export function Presencia() {
               </button>
             </div>
             <p className="pr-pista pr-interp pr-cromo">
-              <span className="pr-rotulo pr-rotulo--int">Interpretación</span> Una instalación original de MANIFESTO, a tu
-              ritmo. Puedes quedarte con la pintura.
+              <span className="pr-rotulo pr-rotulo--int">Interpretación</span> prueba despliegue
             </p>
           </div>
         </div>
