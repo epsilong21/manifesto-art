@@ -57,9 +57,9 @@ export default function Portada() {
           <div className="hm-copy">
             <p className="hm-kicker">Experimental Art Journal · diez obras</p>
             <h1 id="hm-t" className="hm-t">
-              <span className="hm-t__a">El arte no se contempla</span>
-              <span className="hm-t__b">solamente.</span>
-              <span className="hm-t__c">Se explora.</span>
+              <span className="hm-t__a">El arte no solo</span>
+              <span className="hm-t__b">se contempla.</span>
+              <span className="hm-t__c">Se experimenta.</span>
             </h1>
             <p className="hm-intro">
               MANIFESTO es una plataforma cultural para descubrir obras de arte desde dentro: sus símbolos, sus historias

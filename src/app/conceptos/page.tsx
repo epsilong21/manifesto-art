@@ -22,7 +22,7 @@ export const metadata: Metadata = {
     locale: "es_ES",
     siteName: "MANIFESTO",
     title: "Diez obras. Diez universos.",
-    description: "El arte no se contempla solamente. Se explora.",
+    description: "El arte no solo se contempla. Se experimenta.",
   },
 };
 

@@ -1134,14 +1134,10 @@
 .pr[data-fase="volviendo"] .pr-barra {
   animation: pr-entra calc(var(--pr-t-barras-dur) * 1ms) ease calc(var(--pr-t-barras) * 1ms) both;
 }
-/* Brillo glorioso: la luz emerge lentamente mientras el 3D aún se funde (~900 ms de solapamiento), alcanza su pico
-   en ~1200 ms —cuando la escena ya desapareció y la sala acaba de tomar el relevo— y luego se retira muy despacio
-   durante ~2.6 s, revelando la pintura y la sala a través de la luz que se va.
-   mix-blend-mode: screen → la luz se suma sin opacar la pintura ni el fondo oscuro. */
+/* Brillo de bienvenida: reservado para usos futuros; la transición del regreso lo gestiona pr-inst-ilumina. */
 @keyframes pr-brillo-surge {
-  0%   { opacity: 0; animation-timing-function: ease-in; }
-  32%  { opacity: 1; animation-timing-function: ease-out; }
-  38%  { opacity: 1; }
+  0%   { opacity: 0; }
+  30%  { opacity: 1; }
   100% { opacity: 0; }
 }
 .pr-brillo {
@@ -1158,16 +1154,36 @@
   opacity: 0;
 }
 .pr[data-brillo-activo="si"] .pr-brillo {
-  animation: pr-brillo-surge 3800ms linear 0ms both;
+  animation: pr-brillo-surge 700ms ease calc(var(--pr-t-sust) * 1ms - 210ms) both;
+}
+
+/* Regreso glorioso: el brillo arranca DURANTE la revelación (instalacion[alineado="si"]) mientras la escena 3D está en
+   su momento más cálido, y cuando volviendo empieza (2500 ms después) ya lleva 2500 ms subiendo. El keyframe dura 4500 ms
+   en total; volviendo lo retoma en el punto exacto con animation-delay: -2500ms — sin corte ni pausa visible.
+   El primer tramo (0–2500 ms) es muy suave para no distraer durante la revelación; el segundo (2500–4500 ms) sube rápido
+   hasta blanco y se desvanece, dejando la sala libre debajo. */
+@keyframes pr-inst-ilumina {
+  0%   { filter: brightness(1) saturate(1);    opacity: 1; }
+  44%  { filter: brightness(1.08) saturate(1); opacity: 1; }
+  56%  { filter: brightness(1.8) saturate(1.1); opacity: 1; }
+  71%  { filter: brightness(5.5) saturate(0.6); opacity: 0.7; }
+  87%  { filter: brightness(8) saturate(0.2);  opacity: 0.2; }
+  100% { filter: brightness(9) saturate(0.1);  opacity: 0; }
 }
 
 /* A1 y A2: la lámina aparece opaca (duración 0: corte, nunca translúcida). El contenedor escénico sale con ella (A1: en el
    mismo instante, un solo fotograma) o antes, con un fundido breve (A2: queda un instante oscuro entre ambos). */
-.pr[data-fase="volviendo"]:not([data-alt="a"]) .pr-inst {
+.pr[data-fase="volviendo"]:not([data-alt="a"]):not([data-alt="r1"]) .pr-inst {
   animation: pr-sale calc(var(--pr-t-fundido-dur) * 1ms) ease calc(var(--pr-t-fundido) * 1ms) both;
 }
-/* r1 · «la respiración»: igual que A1 pero con 200 ms de fundido del contenedor escénico
-   justo antes de que aparezca la lámina. La regla genérica :not([data-alt="a"]) ya lo cubre. */
+/* r1 · regreso glorioso: fase 1 — el brillo sube suavemente durante la revelación (2500 ms). */
+.pr[data-fase="instalacion"][data-alineado="si"][data-alt="r1"] .pr-inst {
+  animation: pr-inst-ilumina 4500ms linear both;
+}
+/* r1 · regreso glorioso: fase 2 — retoma el brillo donde lo dejó la revelación (-2500 ms) y lo lleva hasta blanco. */
+.pr[data-fase="volviendo"][data-alt="r1"] .pr-inst {
+  animation: pr-inst-ilumina 4500ms linear -2500ms both;
+}
 
 /* r2 · «continuidad espacial»: el 3D ajusta su exposición y saturación para parecerse a la pintura antes del corte.
    Una sola animación combinada (pr-iguala) maneja filter + opacity en tres fases:

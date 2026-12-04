@@ -1,6 +1,6 @@
 # MANIFESTO · Cinco obras. Cinco universos.
 
-Enciclopedia digital de arte gratuita, sin publicidad, sin suscripciones, sin venta de contenido y sin finalidad comercial: **el arte no se contempla solamente, se explora.** Cada obra se recorre con un gesto distinto.
+Enciclopedia digital de arte gratuita, sin publicidad, sin suscripciones, sin venta de contenido y sin finalidad comercial: **el arte no solo se contempla, se experimenta.** Cada obra se recorre con un gesto distinto.
 
 | Obra | Experiencia |
 |---|---|

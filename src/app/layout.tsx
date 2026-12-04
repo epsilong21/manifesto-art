@@ -23,7 +23,7 @@ const outfit = Outfit({
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: "MANIFESTO — El arte no se contempla solamente. Se explora.",
+  title: "MANIFESTO — El arte no solo se contempla. Se experimenta.",
   description:
     "MANIFESTO es una plataforma cultural para descubrir obras de arte, sus símbolos y sus historias mediante experiencias interactivas: Medusa de Caravaggio, La noche estrellada de Van Gogh, Los elefantes de Dalí, y Untitled y Glenn de Basquiat, y cinco más: El Bosco, Rubens, Bruegel y Dalí otra vez.",
   alternates: { canonical: "/" },
@@ -31,7 +31,7 @@ export const metadata: Metadata = {
     type: "website",
     locale: "es_ES",
     siteName: "MANIFESTO",
-    title: "El arte no se contempla solamente. Se explora.",
+    title: "El arte no solo se contempla. Se experimenta.",
     description: "Diez obras, diez experiencias interactivas para descubrir la historia del arte.",
   },
 };
