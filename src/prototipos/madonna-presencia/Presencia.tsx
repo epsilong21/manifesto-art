@@ -219,15 +219,7 @@ export function Presencia() {
     limpiar();
     setOpciones(false);
     setAnuncio("Regresas a la pintura.");
-    if (reducidoRef.current) {
-      setFase("encuentro");
-      return;
-    }
-    setFase("volviendo");
-    if (!detenerRef.current) {
-      const sust = TIEMPOS[altRef.current].sust;
-      timer.current = window.setTimeout(() => { timer.current = 0; setFase("encuentro"); }, sust);
-    }
+    setFase("encuentro");
   }, []);
 
   const omitir = useCallback(() => {
