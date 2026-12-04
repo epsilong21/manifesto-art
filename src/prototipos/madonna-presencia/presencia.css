@@ -1153,9 +1153,7 @@
     transparent 76%);
   opacity: 0;
 }
-.pr[data-brillo-activo="si"] .pr-brillo {
-  animation: pr-brillo-surge 700ms ease calc(var(--pr-t-sust) * 1ms - 210ms) both;
-}
+/* pr-brillo no se usa en la transición de regreso: ese recorrido lo gestiona pr-inst-ilumina. */
 
 /* Regreso glorioso: el brillo arranca DURANTE la revelación (instalacion[alineado="si"]) mientras la escena 3D está en
    su momento más cálido, y cuando volviendo empieza (2500 ms después) ya lleva 2500 ms subiendo. El keyframe dura 4500 ms
