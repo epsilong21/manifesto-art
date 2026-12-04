@@ -437,7 +437,7 @@ export function Instalacion({
       const vista = vistaDe(pose);
       escena.camara(vista.pos, vista.mira);
       escena.encuadre(vista.foco);
-      escena.proximidad(ev.revelacion);
+      escena.proximidad(0);
       escena.ambiente(r.tFijo ?? r.tAmb, m);
 
       /* Estado hacia la narrativa: estación más cercana y alineación */
