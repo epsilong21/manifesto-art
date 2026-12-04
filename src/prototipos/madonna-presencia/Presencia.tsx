@@ -286,11 +286,11 @@ export function Presencia() {
   const est = ESTACIONES[vista.estacion];
   const revela = fase === "instalacion" && vista.alineado;
 
-  // Regreso automático: 2.5 s después de llegar a la revelación, vuelve la pintura
+  // Regreso automático: al llegar a la revelación, vuelve la pintura sin pausa
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!revela || reducido) return;
-    const id = window.setTimeout(salir, 2500);
+    const id = window.setTimeout(salir, 100);
     return () => window.clearTimeout(id);
   }, [revela, reducido]); // salir es estable (useCallback)
 

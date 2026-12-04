@@ -1209,29 +1209,11 @@
   animation: pr-sale 0.7s ease 0.45s both;
 }
 
-/* La revelación (silencio): la cabecera y el mando se retiran; tras una pausa llegan una frase y dos acciones */
+/* La revelación: corte directo sin animaciones de luz */
 .pr-hud__cabeza,
 .pr-hud__arriba,
 .pr-mando {
   transition: opacity 0.7s ease;
-}
-.pr[data-alineado="si"] .pr-hud__cabeza {
-  opacity: 0;
-  transition: opacity 1.2s ease 0.6s;
-}
-.pr[data-alineado="si"] .pr-hud__arriba:not(:has(:focus-visible)),
-.pr[data-alineado="si"] .pr-mando:not(:has(:focus-visible)) {
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.9s ease 0.4s;
-}
-.pr[data-alineado="si"] .pr-revela {
-  opacity: 1;
-  pointer-events: auto;
-  transition: opacity 1.6s ease 2s;
-}
-.pr[data-alineado="si"] .pr-hud__pista {
-  opacity: 0;
 }
 
 /* ═══ Pantallas anchas ═══ */
